@@ -4,11 +4,17 @@ Kids Exam Studio is a practice and exam app for children. It works on **Windows*
 
 ## 1. Get the app (one file, nothing to install)
 
-Download the file for your computer from the **Releases** page:
+Click the file for your computer to download it:
 
-- **Windows:** `KidsExamStudio-windows-x64.exe`
-- **Mac with Apple chip (M1, M2, M3 …):** `KidsExamStudio-macos-arm64.zip`
-- **Mac with Intel chip:** `KidsExamStudio-macos-x64.zip`
+| Computer | Download (always the newest version) |
+|---|---|
+| **Windows** 10 / 11 | [KidsExamStudio-windows-x64.exe](../../releases/latest/download/KidsExamStudio-windows-x64.exe) |
+| **Mac with Apple chip** (M1, M2, M3 …) | [KidsExamStudio-macos-arm64.zip](../../releases/latest/download/KidsExamStudio-macos-arm64.zip) |
+| **Mac with Intel chip** | [KidsExamStudio-macos-x64.zip](../../releases/latest/download/KidsExamStudio-macos-x64.zip) |
+
+All versions, with their checksums and security reports, are on the [Releases page](../../releases).
+
+Not sure which Mac you have? Click the Apple menu → **About This Mac**. It says *Chip: Apple M…* or *Processor: Intel*.
 
 You don't need Python, a terminal or any setup.
 
@@ -22,8 +28,14 @@ You don't need Python, a terminal or any setup.
 
 1. Double-click the downloaded `.zip`. You get **Kids Exam Studio.app**.
 2. Drag **Kids Exam Studio.app** into your **Applications** folder. This step is needed for **Update app** to work.
-3. The first time, open it like this: **right-click (or Control-click) the app → Open → Open**. Or, if macOS says it "cannot be opened", go to **System Settings → Privacy & Security** and click **Open Anyway**.
-4. After the first time, open it by double-clicking, like any app.
+3. Double-click it. The first time, macOS says **"Apple could not verify 'Kids Exam Studio' is free of malware…"**. This is normal: the app isn't registered with Apple, which costs money every year. Click **Done**, not *Move to Trash*.
+4. Open **System Settings → Privacy & Security** and scroll down to **Security**. Next to *"Kids Exam Studio" was blocked…*, click **Open Anyway**. Confirm with your password or Touch ID, then click **Open Anyway** again.
+5. That's it. From now on it opens with a normal double-click, even after **Update app**.
+
+   *Prefer Terminal?* After step 2, this one line does the same thing:
+
+        xattr -dr com.apple.quarantine "/Applications/Kids Exam Studio.app"
+
 
 ## 2. The Studio window
 

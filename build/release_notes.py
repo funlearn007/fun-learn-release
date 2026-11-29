@@ -26,6 +26,11 @@ def changelog_section(version):
 def main():
     version, commit = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
     changes = changelog_section(version) or "_No changelog entry for this version._"
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    base = f"https://github.com/{repo}/releases/latest/download/" if repo.count("/") == 1 else ""
+
+    def dl(name):
+        return f"[`{name}`]({base}{name})" if base else f"`{name}`"
     print(f"""## What's new
 
 {changes}
@@ -34,14 +39,17 @@ def main():
 
 | Computer | File |
 |---|---|
-| Windows 10 / 11 | `KidsExamStudio-windows-x64.exe` |
-| Mac with Apple chip (M1, M2, M3 …) | `KidsExamStudio-macos-arm64.zip` |
-| Mac with Intel chip | `KidsExamStudio-macos-x64.zip` |
+| Windows 10 / 11 | {dl("KidsExamStudio-windows-x64.exe")} |
+| Mac with Apple chip (M1, M2, M3 …) | {dl("KidsExamStudio-macos-arm64.zip")} |
+| Mac with Intel chip | {dl("KidsExamStudio-macos-x64.zip")} |
+
+These links always download the newest version, so they are the ones to share.
 
 **Already have Kids Exam Studio?** Open it and click **3 Update app**. Your students and results are kept.
 
 **First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
-Mac: unzip, drag the app into **Applications**, then right-click it → **Open** the first time.
+Mac: unzip, drag the app into **Applications** and open it. If macOS says it *could not verify* the app, click **Done**,
+then **System Settings → Privacy & Security → Open Anyway** (only the first time).
 The **User guide** button in the app explains everything else.
 
 ## Checks
