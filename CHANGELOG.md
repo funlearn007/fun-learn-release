@@ -2,6 +2,12 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
+## 1.0.1 — 2026-11-29
+
+- New download file names: `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip`, `FunLearn-macos-x64.zip`. The same files are also attached under the old `KidsExamStudio-…` names so v1.0.0 can update itself.
+- Fix: logging in no longer shows "Your page expired" at random. An out-of-date login page now refreshes itself, and each copy of the app keeps its own login.
+- User guide: direct download links for Windows and Mac, and the current macOS steps for the first launch (**System Settings → Privacy & Security → Open Anyway**).
+
 ## 1.0.0 — first release
 
 - Kids Exam Studio as one program file for Windows and Mac. Nothing to install.
