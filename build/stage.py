@@ -15,6 +15,13 @@ The release repo name is passed in by the workflow (GITHUB_REPOSITORY), never wr
 """
 import argparse, datetime, fnmatch, hashlib, json, os, re, shutil, subprocess, sys
 
+# Windows consoles default to an old character set (cp1252): print ✔ / ✘ / 🛡 as UTF-8, never crash on them
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STAGE = os.path.join(HERE, "stage")

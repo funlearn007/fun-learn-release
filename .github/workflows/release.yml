@@ -32,6 +32,8 @@ env:
   # the app's source repository: repository variable SOURCE_REPO, or <this owner>/kids-exam
   SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
   PYTHON_VERSION: "3.14"
+  PYTHONUTF8: "1"               # UTF-8 output on Windows runners too
+  PYTHONIOENCODING: "utf-8"
 
 jobs:
   # ------------------------------------------------------------------ 1. version + security gate

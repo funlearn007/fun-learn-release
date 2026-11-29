@@ -22,3 +22,13 @@ Verbatim (typos included) unless marked *(condensed)*; GitHub account names are 
   in "Changing this repo".
 - `USER_GUIDE.md`: says it works on Windows and Mac; Windows troubleshooting (no permission in Program Files, antivirus).
 - PR template: separate Windows and Mac checkboxes.
+
+## Follow-up
+
+2. *(2026-11-29)* *(condensed)*
+> Windows check failed: `python build/stage.py …` and `build/release_gate.py` crashed with
+> `UnicodeEncodeError: 'charmap' codec can't encode character '✔'` (cp1252 console on the Windows runner).
+
+- `build/stage.py`, `build/release_gate.py`, `build/release_notes.py`, `build/make_icon.py` switch their output to
+  UTF-8 (unprintable characters are replaced, never a crash).
+- `check.yml` and `release.yml` run Python in UTF-8 mode on every runner (`PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8`).

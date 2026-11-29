@@ -13,6 +13,8 @@ permissions:
 env:
   SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
   PYTHON_VERSION: "3.14"
+  PYTHONUTF8: "1"               # UTF-8 output on Windows runners too
+  PYTHONIOENCODING: "utf-8"
 
 jobs:
   check:
