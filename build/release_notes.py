@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Release notes for the GitHub release page:  python build/release_notes.py 1.2.0 <source commit>
+Takes the "## 1.2.0" section of CHANGELOG.md (if there is one) and adds download instructions."""
+import os, re, sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def changelog_section(version):
+    try:
+        with open(os.path.join(REPO, "CHANGELOG.md"), encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return ""
+    m = re.search(rf"^##\s*\[?v?{re.escape(version)}\]?[^\n]*\n(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+    return m.group(1).strip() if m else ""
+
+
+def main():
+    version, commit = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
+    changes = changelog_section(version) or "_No changelog entry for this version._"
+    print(f"""## What's new
+
+{changes}
+
+## Download (one file — nothing to install)
+
+| Computer | File |
+|---|---|
+| Windows 10 / 11 | `KidsExamStudio-windows-x64.exe` |
+| Mac with Apple chip (M1, M2, M3 …) | `KidsExamStudio-macos-arm64.zip` |
+| Mac with Intel chip | `KidsExamStudio-macos-x64.zip` |
+
+**Already have Kids Exam Studio?** Open it and click **3 Update app**. Your students and results are kept.
+
+**First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
+Mac: unzip, drag the app into **Applications**, then right-click it → **Open** the first time.
+The **User guide** button in the app explains everything else.
+
+## Checks
+
+- Passed the release security gate (secrets, personal data, default logins, SQL injection, unsafe code,
+  web settings, content scripts, module advisories). See `security-report.md`.
+- Every file is listed in `SHA256SUMS.txt`. Update app checks downloads against it automatically.
+- Built from app source commit `{commit[:12]}`.
+""")
+
+
+if __name__ == "__main__":
+    main()

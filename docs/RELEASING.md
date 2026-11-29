@@ -1,0 +1,188 @@
+# Releasing Kids Exam Studio
+
+Everything needed to set up this repository and publish versions of the app.
+
+- [1. One-time setup](#1-one-time-setup)
+- [2. Make a release](#2-make-a-release)
+- [3. Test a build on your Mac before releasing](#3-test-a-build-on-your-mac-before-releasing)
+- [4. Versions and history](#4-versions-and-history)
+- [5. If something goes wrong](#5-if-something-goes-wrong)
+- [6. Optional: code signing](#6-optional-code-signing-fewer-warnings-for-users)
+- [7. Changing this repo](#7-changing-this-repo)
+
+---
+
+## 1. One-time setup
+
+### 1.1 Create the repository on GitHub
+
+Use the **same GitHub account as kids-exam**. Run this from the folder that holds this repo, after `gh auth switch` to that account if you use more than one:
+
+    gh repo create kids-exam-release --public --source . --remote origin
+    git push -u origin main
+
+The repository must be **public**. Users then download releases and **Update app** works without any login. Only the release machinery lives here. The app source can stay private (see 1.3).
+
+> Note: anything inside a released app (code, pages, questions) can be unpacked by someone determined. Don't put anything in kids-exam that must stay secret.
+
+### 1.2 Repository settings (GitHub → Settings)
+
+| Setting | Value | Why |
+|---|---|---|
+| **Actions → General → Workflow permissions** | leave the default (*Read*) | The release job asks for write access itself, only to create the release. |
+| **General → Pull Requests** | Allow merge commits **and** squash merging | Same as kids-exam: every commit stays trackable. |
+| **Branches → Add rule for `main`** | Require a pull request before merging; require status check **Check / check**; allow administrators to bypass | All changes go through a PR. The test build must pass. |
+| **Tags → Rulesets** (optional) | Protect `v*` tags from deletion | Keeps the version history intact. |
+
+### 1.3 Let the workflow read kids-exam
+
+**If kids-exam is public**, there is nothing to do.
+
+**If kids-exam is private**, give the workflow a read-only token:
+
+1. GitHub → your avatar → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+   - **Repository access:** *Only select repositories* → **kids-exam**.
+   - **Permissions:** *Contents → Read-only*. Nothing else.
+   - **Expiration:** up to 1 year. Put a reminder in your calendar.
+2. In **kids-exam-release → Settings → Secrets and variables → Actions → New repository secret**:
+   - Name: `SOURCE_REPO_TOKEN`
+   - Value: the token.
+
+The token is stored only in GitHub's encrypted secrets. It is never written into a file, log or release.
+
+### 1.4 Optional repository variables
+
+**Settings → Secrets and variables → Actions → Variables**:
+
+| Variable | Default when not set | Use |
+|---|---|---|
+| `SOURCE_REPO` | `<this account>/kids-exam` | Set it if the source repo has another name. |
+| `SOURCE_REF` | `main` | Branch built by tag pushes and PR checks. |
+
+---
+
+## 2. Make a release
+
+### 2.1 Before you start
+
+1. All the kids-exam changes you want are **merged into kids-exam `main`**.
+2. Add an entry to **`CHANGELOG.md`** in this repo, using a branch and PR as always:
+
+       ## 1.2.0 — 2026-12-05
+       - Flag Challenge: 40 new "flag by description" questions
+       - Fix: read-aloud voice choice is remembered
+
+   This text appears on the release page under **What's new**.
+
+### 2.2 Start the release
+
+**Option A: from the GitHub website (easiest)**
+
+1. **kids-exam-release → Actions → Release → Run workflow**.
+2. **Version:** `1.2.0`. It must be newer than the latest release.
+3. **kids-exam branch, tag or commit:** leave `main`, or enter a tag such as `v1.2.0` if you tag kids-exam too.
+4. Click **Run workflow**.
+
+**Option B: by pushing a tag** (builds `SOURCE_REF`, default `main`)
+
+    git switch main && git pull
+    git tag v1.2.0
+    git push origin v1.2.0
+
+### 2.3 What happens (about 10–20 minutes)
+
+| Step | Job | Stops the release when… |
+|---|---|---|
+| Version check | Security gate | the version isn't `X.Y.Z`, already exists, or isn't newer than the latest |
+| kids-exam's own scanner (`security/scan.py`) | Security gate | it reports any HIGH finding |
+| `build/stage.py` (allow-list copy) | Security gate | the source isn't a kids-exam checkout |
+| `build/release_gate.py --online` | Security gate | any HIGH finding (see [SECURITY_GATE.md](SECURITY_GATE.md)) |
+| PyInstaller build on Windows, Mac (Apple chip), Mac (Intel) | Build | the build fails, or Tk is missing |
+| Self-test of every build | Build | the server doesn't start, or admin setup, sign-up, pages, pictures or integrity fail |
+| GitHub Release `v1.2.0` | Publish | — |
+
+The finished release has:
+
+- `KidsExamStudio-windows-x64.exe`
+- `KidsExamStudio-macos-arm64.zip`
+- `KidsExamStudio-macos-x64.zip`
+- `SHA256SUMS.txt`: checksums of the apps, plus each build's file manifest. **Update app** and **Security check** use it.
+- `security-report.md`: the gate's report. It contains rule names and file lines only, never secret values.
+
+### 2.4 After the release
+
+- Download one file and try it: **Start app**, log in, then **Security check**. **Official copy** should say it matches.
+- Users with an older version see **★ Version 1.2.0 is available** the next time they open the Studio.
+
+---
+
+## 3. Test a build on your Mac before releasing
+
+Optional, but quick. Run these in this repo's folder. The commands use their own `.venv-build` folder and change nothing in kids-exam.
+
+    python3.14 -m venv .venv-build
+    source .venv-build/bin/activate
+    pip install -r ../kids-exam/scripts/requirements.txt -r build/requirements-build.txt
+
+    python build/stage.py --source ../kids-exam --version 0.0.1 --platform macos-arm64
+    python build/release_gate.py --online --report security-report.md
+    python build/make_icon.py
+    pyinstaller --noconfirm build/kids_exam_studio.spec
+    "dist/Kids Exam Studio.app/Contents/MacOS/KidsExamStudio" --selftest selftest.txt; cat selftest.txt
+    open "dist/Kids Exam Studio.app"
+
+To run the Studio straight from source without building:
+
+    python studio/kids_exam_studio.py --source build/stage
+
+`build/stage/`, `build/work/`, `dist/`, `.venv-build/` and the reports are git-ignored.
+
+A local test copy says **"not built by the release workflow"** when you click **Update app**. That's expected: only workflow builds know where updates come from.
+
+---
+
+## 4. Versions and history
+
+- **Version numbers:** `MAJOR.MINOR.PATCH`.
+  - **PATCH** (1.2.**1**): fixes or corrected questions.
+  - **MINOR** (1.**3**.0): new questions, categories or features.
+  - **MAJOR** (**2**.0.0): big changes, for example to the database.
+- **History:** every release stays on the Releases page with its files, its source commit and its security report. `CHANGELOG.md` keeps the readable list. Tags `vX.Y.Z` mark the exact commit of this repo used for each release.
+- **Which kids-exam code is in a release?** The release page says *Built from app source commit `abc123…`*. You can also open the app's **Security check**.
+- **User data and upgrades:** the database lives outside the app, in the data folder (see USER_GUIDE § 8). kids-exam adds new columns automatically (`MIGRATIONS` in `db.py`), so an update keeps all results. Never remove or rename database columns in kids-exam without a migration.
+
+---
+
+## 5. If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| **Gate failed** | Open the run, then **Security gate**, then read the failing step's log. The `security-report` artifact lists each finding. Fix it in kids-exam (branch → PR → merge), then run the release again with the same version. Nothing was published. |
+| **Build or self-test failed on one platform** | Nothing was published, because publishing only runs when every build passes. The log shows `selftest.txt`. |
+| **Intel Mac runner unavailable** | GitHub retires old runners now and then. Remove the `macos-15-intel` line in `release.yml` (through a PR), and tell Intel Mac users to stay on their last version. |
+| **A published release is broken** | Publish a fixed **newer** version (for example 1.2.1). Users then get it through **Update app**. Don't reuse a version number. If needed, edit the bad release on GitHub, tick **Set as a pre-release** and add a warning. **Update app** ignores pre-releases, so users won't be offered it. Avoid deleting releases: that breaks the history. |
+| **Token expired** (private kids-exam) | The **Check out the app source** step fails. Make a new token (1.3) and update the `SOURCE_REPO_TOKEN` secret. |
+| **Users see "Windows protected your PC" or "cannot be opened" on Mac** | This is normal for unsigned apps. USER_GUIDE § 1 explains the one-time click-through. To remove it, see section 6. |
+
+---
+
+## 6. Optional: code signing (fewer warnings for users)
+
+Without signing, Windows SmartScreen and macOS Gatekeeper show a warning on first launch. The app still works after the user clicks through once. To remove the warnings:
+
+- **macOS:** join the Apple Developer Program (paid, yearly). Create a *Developer ID Application* certificate. Then add steps after **Build** to `codesign --deep --options runtime` the `.app` and `xcrun notarytool submit --wait` it. Store the certificate and Apple ID app password as repository **secrets**, never in files.
+- **Windows:** buy an Authenticode code-signing certificate, or use a cloud signing service, and add a `signtool sign` step after **Build**. Store its credentials as secrets.
+
+Updates keep working either way: they are checked with SHA-256 against the release, not with signatures.
+
+---
+
+## 7. Changing this repo
+
+Same rules as kids-exam:
+
+- Always work on a branch, never on `main`: `git switch main && git pull && git switch -c <plain-name>`.
+- Every change goes through a PR with a description: what changed, why, how it was tested, and the impact. The **Check** workflow must pass.
+- Commit messages have a description, not just a title.
+- Each branch saves its prompts in `ai-prompts/NN_<branch>_AI_Prompts.md` (see `ai-prompts/README.md`).
+- No e-mail addresses, tokens, passwords or GitHub account names in any file. Repository and account names come from the workflow (`GITHUB_REPOSITORY`) at build time.

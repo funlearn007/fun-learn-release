@@ -1,0 +1,217 @@
+# Builds and publishes a release of Kids Exam Studio.
+#
+# Start it in either way (see docs/RELEASING.md):
+#   • Actions → Release → Run workflow → version 1.2.0 (and the kids-exam branch/tag to build, default main)
+#   • or push a tag:  git tag v1.2.0 && git push origin v1.2.0
+#
+# Steps: security gate (stops everything on a HIGH finding) → build on Windows + macOS → smoke-test every
+# build → publish one GitHub release with the apps, SHA256SUMS.txt and the security report.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.2.0 (must be newer than the latest release)"
+        required: true
+      source_ref:
+        description: "kids-exam branch, tag or commit to build"
+        required: false
+        default: "main"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # the app's source repository: repository variable SOURCE_REPO, or <this owner>/kids-exam
+  SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  # ------------------------------------------------------------------ 1. version + security gate
+  gate:
+    name: Security gate
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      source_sha: ${{ steps.src.outputs.sha }}
+    steps:
+      - name: Work out the version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then V="${INPUT_VERSION#v}"; else V="${REF_NAME#v}"; fi
+          if ! echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then echo "::error::Version must look like 1.2.0 (got '$V')"; exit 1; fi
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "::error::Release v$V already exists"; exit 1; fi
+          LATEST="$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)"
+          if [ -n "$LATEST" ]; then
+            python3 -c "import sys; t=lambda s: tuple(int(x) for x in s.lstrip('v').split('.')); sys.exit(0 if t('$V') > t('$LATEST') else 1)" \
+              || { echo "::error::v$V is not newer than the latest release $LATEST"; exit 1; }
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Releasing v$V (latest so far: ${LATEST:-none})"
+
+      - uses: actions/checkout@v4
+
+      - name: Check out the app source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ inputs.source_ref || vars.SOURCE_REF || 'main' }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
+          path: source
+          persist-credentials: false
+
+      - id: src
+        run: echo "sha=$(git -C source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install the app's modules + build tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r source/scripts/requirements.txt -r build/requirements-build.txt
+
+      - name: The app's own security scan (kids-exam security/scan.py)
+        if: hashFiles('source/security/scan.py') != ''
+        working-directory: source
+        run: |
+          python security/scan.py update || echo "::warning::advisory download failed — scanning with built-in rules"
+          python security/scan.py
+
+      - name: Stage (allow-list copy)
+        run: python build/stage.py --source source --version "${{ steps.v.outputs.version }}"
+
+      - name: Release security gate
+        run: python build/release_gate.py --online --report security-report.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-report
+          path: security-report.md
+
+  # ------------------------------------------------------------------ 2. build on every platform
+  build:
+    name: Build ${{ matrix.platform }}
+    needs: gate
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: windows-latest, platform: windows-x64 }
+          - { os: macos-15,       platform: macos-arm64 }
+          - { os: macos-15-intel, platform: macos-x64 }   # Intel Macs; remove this line if GitHub retires the runner
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the app source (same commit the gate checked)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.gate.outputs.source_sha }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r source/scripts/requirements.txt -r build/requirements-build.txt
+          python -c "import tkinter; print('Tk', tkinter.TkVersion)"
+
+      - name: Stage + gate (this platform's exact files)
+        run: |
+          python build/stage.py --source source --version "${{ needs.gate.outputs.version }}" --platform "${{ matrix.platform }}"
+          python build/release_gate.py
+
+      - name: Build
+        run: |
+          python build/make_icon.py
+          pyinstaller --noconfirm --clean build/kids_exam_studio.spec
+
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\KidsExamStudio.exe" -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { throw "self-test failed" }
+
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          "dist/Kids Exam Studio.app/Contents/MacOS/KidsExamStudio" --selftest "$PWD/selftest.txt"; rc=$?
+          cat selftest.txt; exit $rc
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p out
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp dist/KidsExamStudio.exe "out/KidsExamStudio-${{ matrix.platform }}.exe"
+          else
+            ditto -c -k --keepParent "dist/Kids Exam Studio.app" "out/KidsExamStudio-${{ matrix.platform }}.zip"
+          fi
+          python -c "import hashlib; print(hashlib.sha256(open('build/stage/manifest.json','rb').read()).hexdigest() + '  manifest-${{ matrix.platform }}.json')" > "out/manifest-${{ matrix.platform }}.sha256"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.platform }}
+          path: out/*
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ 3. publish
+  publish:
+    name: Publish release
+    needs: [gate, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Collect files + checksums
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name 'KidsExamStudio-*' \) -exec cp {} release/ \;
+          cp artifacts/security-report/security-report.md release/
+          ( cd release && sha256sum KidsExamStudio-* ) > release/SHA256SUMS.txt
+          cat artifacts/*/manifest-*.sha256 >> release/SHA256SUMS.txt
+          cat release/SHA256SUMS.txt
+
+      - name: Release notes
+        env:
+          V: ${{ needs.gate.outputs.version }}
+          SHA: ${{ needs.gate.outputs.source_sha }}
+        run: |
+          python3 build/release_notes.py "$V" "$SHA" > notes.md
+          cat notes.md
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.gate.outputs.version }}
+        run: |
+          gh release create "v$V" release/* --title "Kids Exam Studio v$V" --notes-file notes.md --target "$GITHUB_SHA"

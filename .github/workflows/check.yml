@@ -1,0 +1,57 @@
+# Pull-request check: the release gate and a test build must pass before a change to this repo is merged.
+# Builds a Linux test copy (never published) and runs its self-test.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ vars.SOURCE_REF || 'main' }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install
+        run: |
+          sudo apt-get install -y -q python3-tk >/dev/null || true
+          python -m pip install --upgrade pip
+          pip install -r source/scripts/requirements.txt -r build/requirements-build.txt
+
+      - name: Stage + security gate
+        run: |
+          python build/stage.py --source source --version 0.0.0 --platform linux-x64
+          python build/release_gate.py --online --report security-report.md
+
+      - name: Test build + self-test
+        run: |
+          python build/make_icon.py
+          pyinstaller --noconfirm build/kids_exam_studio.spec
+          ./dist/KidsExamStudio --selftest selftest.txt; rc=$?; cat selftest.txt; exit $rc
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-report
+          path: |
+            security-report.md
+            selftest.txt
