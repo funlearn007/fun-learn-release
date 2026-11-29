@@ -4,10 +4,17 @@ This repository turns the **kids-exam** app into **one program file for Windows 
 
 ## For users
 
-1. Open the **Releases** page of this repository and download the file for your computer:
-   - **Windows:** `KidsExamStudio-windows-x64.exe`
-   - **Mac with Apple chip:** `KidsExamStudio-macos-arm64.zip`
-   - **Mac with Intel chip:** `KidsExamStudio-macos-x64.zip`
+1. Download the file for your computer:
+
+   | Computer | Download (always the newest version) |
+   |---|---|
+   | **Windows** 10 / 11 | [KidsExamStudio-windows-x64.exe](../../releases/latest/download/KidsExamStudio-windows-x64.exe) |
+   | **Mac with Apple chip** (M1, M2, M3 …) | [KidsExamStudio-macos-arm64.zip](../../releases/latest/download/KidsExamStudio-macos-arm64.zip) |
+   | **Mac with Intel chip** | [KidsExamStudio-macos-x64.zip](../../releases/latest/download/KidsExamStudio-macos-x64.zip) |
+
+   All versions, with their checksums and security reports, are on the [Releases page](../../releases).
+
+   **Sharing the app?** Send people these download links. Copy them from this page: right-click a file name → *Copy link*. They always point to the newest version, so they never need updating.
 2. Run it:
    - **Windows:** double-click the `.exe`. The first time, if Windows warns, click **More info → Run anyway**.
    - **Mac:** unzip, drag **Kids Exam Studio.app** into **Applications**, then right-click it → **Open** the first time.
@@ -42,7 +49,7 @@ Every part of this project works on **both Windows and macOS**:
 | Test a build on your own Mac or Windows PC first | [docs/RELEASING.md § 3](docs/RELEASING.md#3-test-a-build-on-your-computer-before-releasing) |
 | What the security gate checks | [docs/SECURITY_GATE.md](docs/SECURITY_GATE.md) |
 | Fix a bad release / roll back | [docs/RELEASING.md § 5](docs/RELEASING.md#5-if-something-goes-wrong) |
-| Version history | [CHANGELOG.md](CHANGELOG.md) and the Releases page |
+| Version history | [CHANGELOG.md](CHANGELOG.md) and the [Releases page](../../releases) |
 
 ### How it works
 

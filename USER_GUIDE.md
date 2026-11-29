@@ -4,11 +4,17 @@ Kids Exam Studio is a practice and exam app for children. It works on **Windows*
 
 ## 1. Get the app (one file, nothing to install)
 
-Download the file for your computer from the **Releases** page:
+Click the file for your computer to download it:
 
-- **Windows:** `KidsExamStudio-windows-x64.exe`
-- **Mac with Apple chip (M1, M2, M3 …):** `KidsExamStudio-macos-arm64.zip`
-- **Mac with Intel chip:** `KidsExamStudio-macos-x64.zip`
+| Computer | Download (always the newest version) |
+|---|---|
+| **Windows** 10 / 11 | [KidsExamStudio-windows-x64.exe](../../releases/latest/download/KidsExamStudio-windows-x64.exe) |
+| **Mac with Apple chip** (M1, M2, M3 …) | [KidsExamStudio-macos-arm64.zip](../../releases/latest/download/KidsExamStudio-macos-arm64.zip) |
+| **Mac with Intel chip** | [KidsExamStudio-macos-x64.zip](../../releases/latest/download/KidsExamStudio-macos-x64.zip) |
+
+All versions, with their checksums and security reports, are on the [Releases page](../../releases).
+
+Not sure which Mac you have? Click the Apple menu → **About This Mac**. It says *Chip: Apple M…* or *Processor: Intel*.
 
 You don't need Python, a terminal or any setup.
 

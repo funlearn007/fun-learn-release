@@ -251,6 +251,23 @@ def guide_text():
         return "# User guide\n\nThe user guide is missing from this copy."
 
 
+import re  # noqa: E402
+
+LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def resolve_link(target):
+    """Guide links like ../../releases/latest/download/x work on GitHub as they are. Inside the app they become
+    the full address of this app's release repository (from build_info.json, filled in by the release workflow)."""
+    if target.startswith(("https://", "http://")):
+        return target
+    if target.startswith("../../"):
+        repo = build_info().get("release_repo", "")
+        if repo.count("/") == 1:
+            return f"https://github.com/{repo}/{target[6:]}"
+    return None
+
+
 def show_guide(root):
     import tkinter as tk
     from tkinter import font as tkfont
@@ -268,21 +285,52 @@ def show_guide(root):
     t.tag_configure("h3", font=(base["family"], 12, "bold"), spacing1=8, spacing3=2)
     t.tag_configure("body", font=(base["family"], 12), spacing3=2)
     t.tag_configure("code", font=("Courier", 11), background="#f2f2f2")
+    t.tag_configure("link", foreground="#1a5fb4", underline=True)
+    links = []
+
+    def put(text, tag):
+        # text with [label](target) links: label stays, a resolvable target is shown as a clickable address
+        pos = 0
+        for m in LINK.finditer(text):
+            t.insert("end", text[pos:m.start()], tag)
+            url = resolve_link(m.group(2))
+            if url and m.group(2).startswith("../../releases/latest/download/"):
+                t.insert("end", url, (tag, "link", f"link{len(links)}"))
+                links.append(url)
+            elif url:
+                t.insert("end", m.group(1) + " (", tag)
+                t.insert("end", url, (tag, "link", f"link{len(links)}"))
+                t.insert("end", ")", tag)
+                links.append(url)
+            else:
+                t.insert("end", m.group(1), tag)
+            pos = m.end()
+        t.insert("end", text[pos:] + "\n", tag)
+
     for line in guide_text().splitlines():
-        clean = line.replace("**", "").replace("`", "")
+        clean = re.sub(r"(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])", r"\1", line.replace("**", "").replace("`", ""))
         if line.startswith("### "):
-            t.insert("end", clean[4:] + "\n", "h3")
+            put(clean[4:], "h3")
         elif line.startswith("## "):
-            t.insert("end", clean[3:] + "\n", "h2")
+            put(clean[3:], "h2")
         elif line.startswith("# "):
-            t.insert("end", clean[2:] + "\n", "h1")
+            put(clean[2:], "h1")
         elif line.startswith("    ") or line.startswith("\t"):
-            t.insert("end", clean + "\n", "code")
+            put(clean, "code")
+        elif line.strip().startswith("|"):
+            cells = [c.strip() for c in clean.strip().strip("|").split("|")]
+            if all(set(c) <= set("-: ") for c in cells):
+                continue                                   # table separator row
+            put("   " + "   ·   ".join(cells), "body")
         elif line.strip().startswith(("- ", "* ")):
             indent = len(line) - len(line.lstrip())
-            t.insert("end", " " * indent + "  •  " + clean.strip()[2:] + "\n", "body")
+            put(" " * indent + "  •  " + clean.strip()[2:], "body")
         else:
-            t.insert("end", clean + "\n", "body")
+            put(clean, "body")
+    for i, url in enumerate(links):
+        t.tag_bind(f"link{i}", "<Button-1>", lambda e, u=url: webbrowser.open(u))
+        t.tag_bind(f"link{i}", "<Enter>", lambda e: t.configure(cursor="hand2"))
+        t.tag_bind(f"link{i}", "<Leave>", lambda e: t.configure(cursor=""))
     t.configure(state="disabled")
 
 
