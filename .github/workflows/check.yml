@@ -27,9 +27,9 @@ jobs:
           - { os: macos-15,       platform: macos-arm64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ vars.SOURCE_REF || 'main' }}
@@ -37,7 +37,7 @@ jobs:
           path: source
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -71,7 +71,7 @@ jobs:
           "dist/Kids Exam Studio.app/Contents/MacOS/KidsExamStudio" --selftest "$PWD/selftest.txt"; rc=$?
           cat selftest.txt; exit $rc
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: check-${{ matrix.platform }}
