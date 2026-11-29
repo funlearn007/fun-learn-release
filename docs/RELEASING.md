@@ -121,9 +121,9 @@ The token is stored only in GitHub's encrypted secrets. It is never written into
 
 The finished release has:
 
-- `KidsExamStudio-windows-x64.exe`
-- `KidsExamStudio-macos-arm64.zip`
-- `KidsExamStudio-macos-x64.zip`
+- `FunLearn-windows-x64.exe`
+- `FunLearn-macos-arm64.zip`
+- `FunLearn-macos-x64.zip`
 - `SHA256SUMS.txt`: checksums of the apps, plus each build's file manifest. **Update app** and **Security check** use it.
 - `security-report.md`: the gate's report. It contains rule names and file lines only, never secret values.
 
@@ -190,6 +190,7 @@ A local test copy says **"not built by the release workflow"** when you click **
   - **MAJOR** (**2**.0.0): big changes, for example to the database.
 - **History:** every release stays on the Releases page with its files, its source commit and its security report. `CHANGELOG.md` keeps the readable list. Tags `vX.Y.Z` mark the exact commit of this repo used for each release.
 - **Which kids-exam code is in a release?** The release page says *Built from app source commit `abc123…`*. You can also open the app's **Security check**.
+- **Download file names:** `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip` and `FunLearn-macos-x64.zip` (prefix `ASSET_PREFIX` in `studio/appinfo.py` and `release.yml`, which must match). v1.0.0 used `KidsExamStudio-…`. Its **Update app** looks for those names, so each release also attaches the same files under the old names (`LEGACY_PREFIX` in `release.yml`). When nobody uses 1.0.0 any more, set `LEGACY_PREFIX` to empty (through a PR). The data folder keeps the name `KidsExamStudio`: never rename it, or users lose their data.
 - **User data and upgrades:** the database lives outside the app, in the data folder (see USER_GUIDE § 8). kids-exam adds new columns automatically (`MIGRATIONS` in `db.py`), so an update keeps all results. Never remove or rename database columns in kids-exam without a migration.
 
 ---

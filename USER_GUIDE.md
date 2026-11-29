@@ -8,9 +8,9 @@ Click the file for your computer to download it:
 
 | Computer | Download (always the newest version) |
 |---|---|
-| **Windows** 10 / 11 | [KidsExamStudio-windows-x64.exe](../../releases/latest/download/KidsExamStudio-windows-x64.exe) |
-| **Mac with Apple chip** (M1, M2, M3 …) | [KidsExamStudio-macos-arm64.zip](../../releases/latest/download/KidsExamStudio-macos-arm64.zip) |
-| **Mac with Intel chip** | [KidsExamStudio-macos-x64.zip](../../releases/latest/download/KidsExamStudio-macos-x64.zip) |
+| **Windows** 10 / 11 | [FunLearn-windows-x64.exe](../../releases/latest/download/FunLearn-windows-x64.exe) |
+| **Mac with Apple chip** (M1, M2, M3 …) | [FunLearn-macos-arm64.zip](../../releases/latest/download/FunLearn-macos-arm64.zip) |
+| **Mac with Intel chip** | [FunLearn-macos-x64.zip](../../releases/latest/download/FunLearn-macos-x64.zip) |
 
 All versions, with their checksums and security reports, are on the [Releases page](../../releases).
 
@@ -20,7 +20,7 @@ You don't need Python, a terminal or any setup.
 
 ### Windows
 
-1. Move `KidsExamStudio-windows-x64.exe` to a folder you keep, for example **Documents** or the **Desktop**.
+1. Move `FunLearn-windows-x64.exe` to a folder you keep, for example **Documents** or the **Desktop**.
 2. Double-click it.
 3. The first time, Windows may show **"Windows protected your PC"**. This happens because the app is new and not from a big company. Click **More info → Run anyway**.
 
@@ -116,5 +116,5 @@ To start completely fresh, quit the Studio and delete this folder. Everything wi
 - **Port busy:** the Studio picks the next free port by itself and shows the new address.
 - **Forgot the admin password:** quit the Studio, back up `kids_exam.db`, then delete it. The next start asks you to create a new admin account. All accounts and results will be gone unless you restore the backup.
 - **Update app says to move the app (Mac):** drag the app into **Applications**, open it from there, and try again.
-- **Update app says "No permission to replace the app" (Windows):** move `KidsExamStudio-windows-x64.exe` out of *Program Files* to your **Desktop** or **Documents**, open it from there, and try again.
+- **Update app says "No permission to replace the app" (Windows):** move `FunLearn-windows-x64.exe` out of *Program Files* to your **Desktop** or **Documents**, open it from there, and try again.
 - **Windows Defender or antivirus blocks the app:** this can happen with new apps. Download it again from the official Releases page, check it with **Security check**, and if needed tell your antivirus to allow it.

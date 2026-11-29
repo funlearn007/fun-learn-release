@@ -8,9 +8,9 @@ This repository turns the **kids-exam** app into **one program file for Windows 
 
    | Computer | Download (always the newest version) |
    |---|---|
-   | **Windows** 10 / 11 | [KidsExamStudio-windows-x64.exe](../../releases/latest/download/KidsExamStudio-windows-x64.exe) |
-   | **Mac with Apple chip** (M1, M2, M3 …) | [KidsExamStudio-macos-arm64.zip](../../releases/latest/download/KidsExamStudio-macos-arm64.zip) |
-   | **Mac with Intel chip** | [KidsExamStudio-macos-x64.zip](../../releases/latest/download/KidsExamStudio-macos-x64.zip) |
+   | **Windows** 10 / 11 | [FunLearn-windows-x64.exe](../../releases/latest/download/FunLearn-windows-x64.exe) |
+   | **Mac with Apple chip** (M1, M2, M3 …) | [FunLearn-macos-arm64.zip](../../releases/latest/download/FunLearn-macos-arm64.zip) |
+   | **Mac with Intel chip** | [FunLearn-macos-x64.zip](../../releases/latest/download/FunLearn-macos-x64.zip) |
 
    All versions, with their checksums and security reports, are on the [Releases page](../../releases).
 
@@ -30,7 +30,7 @@ Every part of this project works on **both Windows and macOS**:
 
 | | Windows | Mac |
 |---|---|---|
-| Release file | `KidsExamStudio-windows-x64.exe` (one file) | `KidsExamStudio-macos-arm64.zip` / `-macos-x64.zip` (one app) |
+| Release file | `FunLearn-windows-x64.exe` (one file) | `FunLearn-macos-arm64.zip` / `-macos-x64.zip` (one app) |
 | Built and self-tested by | `release.yml` on `windows-latest` | `release.yml` on `macos-15` (Apple chip) and `macos-15-intel` |
 | Checked on every PR by | `check.yml` → **windows-x64** | `check.yml` → **macos-arm64** |
 | Update app | renames the running `.exe`, swaps in the new one, restarts | swaps the `.app` bundle in its folder, restarts |

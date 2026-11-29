@@ -7,7 +7,7 @@
 """
 import hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
 
-from appinfo import APP_ID, FROZEN, OS, build_info, version_tuple
+from appinfo import APP_ID, ASSET_PREFIX, FROZEN, OS, build_info, version_tuple
 
 API = "https://api.github.com/repos/{repo}/releases/latest"
 TAG_API = "https://api.github.com/repos/{repo}/releases/tags/{tag}"
@@ -19,15 +19,15 @@ def platform_asset():
     import platform as _p
     arch = "arm64" if _p.machine().lower() in ("arm64", "aarch64") else "x64"
     if OS == "Windows":
-        return f"{APP_ID}-windows-{arch}.exe"
+        return f"{ASSET_PREFIX}-windows-{arch}.exe"
     if OS == "macOS":
-        return f"{APP_ID}-macos-{arch}.zip"
-    return f"{APP_ID}-linux-{arch}"
+        return f"{ASSET_PREFIX}-macos-{arch}.zip"
+    return f"{ASSET_PREFIX}-linux-{arch}"
 
 
 def platform_tag():
     """e.g. windows-x64, macos-arm64, linux-x64"""
-    return platform_asset()[len(APP_ID) + 1:].split(".")[0]
+    return platform_asset()[len(ASSET_PREFIX) + 1:].split(".")[0]
 
 
 def _get(url, timeout=20):
