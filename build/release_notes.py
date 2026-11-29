@@ -3,6 +3,13 @@
 Takes the "## 1.2.0" section of CHANGELOG.md (if there is one) and adds download instructions."""
 import os, re, sys
 
+# Windows consoles default to an old character set (cp1252): print ✔ / ✘ / 🛡 as UTF-8, never crash on them
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

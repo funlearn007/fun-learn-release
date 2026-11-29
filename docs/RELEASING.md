@@ -2,9 +2,11 @@
 
 Everything needed to set up this repository and publish versions of the app.
 
+**Every release is for both Windows and Mac.** The workflow builds, tests and publishes both together. If either one fails, nothing is published. Every change to this repo is checked on both before it can be merged.
+
 - [1. One-time setup](#1-one-time-setup)
 - [2. Make a release](#2-make-a-release)
-- [3. Test a build on your Mac before releasing](#3-test-a-build-on-your-mac-before-releasing)
+- [3. Test a build on your computer before releasing](#3-test-a-build-on-your-computer-before-releasing) (Mac or Windows)
 - [4. Versions and history](#4-versions-and-history)
 - [5. If something goes wrong](#5-if-something-goes-wrong)
 - [6. Optional: code signing](#6-optional-code-signing-fewer-warnings-for-users)
@@ -31,7 +33,7 @@ The repository must be **public**. Users then download releases and **Update app
 |---|---|---|
 | **Actions → General → Workflow permissions** | leave the default (*Read*) | The release job asks for write access itself, only to create the release. |
 | **General → Pull Requests** | Allow merge commits **and** squash merging | Same as kids-exam: every commit stays trackable. |
-| **Branches → Add rule for `main`** | Require a pull request before merging; require status check **Check / check**; allow administrators to bypass | All changes go through a PR. The test build must pass. |
+| **Branches → Add rule for `main`** | Require a pull request before merging; require status checks **Check / windows-x64** and **Check / macos-arm64**; allow administrators to bypass | All changes go through a PR. The Windows and Mac test builds must both pass. |
 | **Tags → Rulesets** (optional) | Protect `v*` tags from deletion | Keeps the version history intact. |
 
 ### 1.3 Let the workflow read kids-exam
@@ -111,14 +113,17 @@ The finished release has:
 
 ### 2.4 After the release
 
-- Download one file and try it: **Start app**, log in, then **Security check**. **Official copy** should say it matches.
+- Try it on **both** systems. Download the Windows `.exe` on a Windows PC and the Mac `.zip` on a Mac. On each: **Start app**, log in, then **Security check**. **Official copy** should say it matches.
+- When you can, check **Update app** on both too. Keep an older version on each computer, release a newer one, then click **Update app**.
 - Users with an older version see **★ Version 1.2.0 is available** the next time they open the Studio.
 
 ---
 
-## 3. Test a build on your Mac before releasing
+## 3. Test a build on your computer before releasing
 
-Optional, but quick. Run these in this repo's folder. The commands use their own `.venv-build` folder and change nothing in kids-exam.
+Optional, but quick. Each computer can only build its own kind of app: a Mac builds the Mac app, Windows builds the `.exe`. The release workflow always builds both. Run the commands in this repo's folder. They use their own `.venv-build` folder and change nothing in kids-exam.
+
+### 3.1 On a Mac
 
     python3.14 -m venv .venv-build
     source .venv-build/bin/activate
@@ -130,6 +135,26 @@ Optional, but quick. Run these in this repo's folder. The commands use their own
     pyinstaller --noconfirm build/kids_exam_studio.spec
     "dist/Kids Exam Studio.app/Contents/MacOS/KidsExamStudio" --selftest selftest.txt; cat selftest.txt
     open "dist/Kids Exam Studio.app"
+
+For an Intel Mac, use `--platform macos-x64`.
+
+### 3.2 On Windows
+
+Install Python 3.14 from python.org first (tick *Add python.exe to PATH*). Then in **PowerShell**:
+
+    py -3.14 -m venv .venv-build
+    .venv-build\Scripts\python -m pip install -r ..\kids-exam\scripts\requirements.txt -r build\requirements-build.txt
+
+    .venv-build\Scripts\python build\stage.py --source ..\kids-exam --version 0.0.1 --platform windows-x64
+    .venv-build\Scripts\python build\release_gate.py --online --report security-report.md
+    .venv-build\Scripts\python build\make_icon.py
+    .venv-build\Scripts\python -m PyInstaller --noconfirm build\kids_exam_studio.spec
+    Start-Process dist\KidsExamStudio.exe -ArgumentList "--selftest","$PWD\selftest.txt" -Wait; Get-Content selftest.txt
+    .\dist\KidsExamStudio.exe
+
+`--selftest` writes its result to `selftest.txt`, because the Windows app has no console window.
+
+### 3.3 Run from source (either system)
 
 To run the Studio straight from source without building:
 
@@ -159,6 +184,7 @@ A local test copy says **"not built by the release workflow"** when you click **
 |---|---|
 | **Gate failed** | Open the run, then **Security gate**, then read the failing step's log. The `security-report` artifact lists each finding. Fix it in kids-exam (branch → PR → merge), then run the release again with the same version. Nothing was published. |
 | **Build or self-test failed on one platform** | Nothing was published, because publishing only runs when every build passes. The log shows `selftest.txt`. |
+| **Only one system built** | Nothing was published. Releases are always for Windows **and** Mac. Fix the failing build (its log shows `selftest.txt`) and run the release again. |
 | **Intel Mac runner unavailable** | GitHub retires old runners now and then. Remove the `macos-15-intel` line in `release.yml` (through a PR), and tell Intel Mac users to stay on their last version. |
 | **A published release is broken** | Publish a fixed **newer** version (for example 1.2.1). Users then get it through **Update app**. Don't reuse a version number. If needed, edit the bad release on GitHub, tick **Set as a pre-release** and add a warning. **Update app** ignores pre-releases, so users won't be offered it. Avoid deleting releases: that breaks the history. |
 | **Token expired** (private kids-exam) | The **Check out the app source** step fails. Make a new token (1.3) and update the `SOURCE_REPO_TOKEN` secret. |
@@ -179,7 +205,9 @@ Updates keep working either way: they are checked with SHA-256 against the relea
 
 ## 7. Changing this repo
 
-Same rules as kids-exam:
+Same rules as kids-exam, plus one for this repo:
+
+- **Windows and Mac, always:** design every change for both systems. Any OS-specific code needs both branches, like the updater does. Check the Windows and Mac results of the **Check** workflow, and update USER_GUIDE.md and this file for both.
 
 - Always work on a branch, never on `main`: `git switch main && git pull && git switch -c <plain-name>`.
 - Every change goes through a PR with a description: what changed, why, how it was tested, and the impact. The **Check** workflow must pass.

@@ -25,6 +25,13 @@ Exit code: 0 = no HIGH findings, 1 = HIGH findings (release stops), 2 = gate err
 import argparse, ast, json, os, re, shutil, subprocess, sys
 from importlib import metadata
 
+# Windows consoles default to an old character set (cp1252): print ✔ / ✘ / 🛡 as UTF-8, never crash on them
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STAGE = os.path.join(HERE, "stage")

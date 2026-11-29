@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Draw the app icon (build/icon/icon.png, .ico, .icns) with Pillow — no image files to keep in the repo."""
-import os
+import os, sys
 from PIL import Image, ImageDraw, ImageFont
+
+# Windows consoles default to an old character set (cp1252): print ✔ / ✘ / 🛡 as UTF-8, never crash on them
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon")
 
