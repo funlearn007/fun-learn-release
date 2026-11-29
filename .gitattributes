@@ -1,0 +1,10 @@
+# Keep line endings right on every OS
+* text=auto
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.json text eol=lf
+*.spec text eol=lf
+*.png  binary
+*.ico  binary
+*.icns binary

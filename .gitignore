@@ -1,0 +1,30 @@
+# build output (never committed)
+build/stage/
+build/work*/
+build/icon/
+dist/
+*.spec.bak
+security-report.md
+selftest.txt
+app-modules.txt
+.work/
+
+# local environments / editors
+.venv*/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+
+# never commit secrets or data
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite*
+secret_key
+*.log
