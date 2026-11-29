@@ -18,7 +18,7 @@ Everything needed to set up this repository and publish versions of the app.
 
 Use the **same GitHub account as kids-exam**. Run this from the folder that holds this repo, after `gh auth switch` to that account if you use more than one:
 
-    gh repo create kids-exam-release --public --source . --remote origin
+    gh repo create fun-learn-release --public --source . --remote origin
     git push -u origin main
 
 The repository must be **public**. Users then download releases and **Update app** works without any login. Only the release machinery lives here. The app source can stay private (see 1.3).
@@ -44,7 +44,7 @@ The repository must be **public**. Users then download releases and **Update app
    - **Repository access:** *Only select repositories* → **kids-exam**.
    - **Permissions:** *Contents → Read-only*. Nothing else.
    - **Expiration:** up to 1 year. Put a reminder in your calendar.
-2. In **kids-exam-release → Settings → Secrets and variables → Actions → New repository secret**:
+2. In **fun-learn-release → Settings → Secrets and variables → Actions → New repository secret**:
    - Name: `SOURCE_REPO_TOKEN`
    - Value: the token.
 
@@ -78,7 +78,7 @@ The token is stored only in GitHub's encrypted secrets. It is never written into
 
 **Option A: from the GitHub website (easiest)**
 
-1. **kids-exam-release → Actions → Release → Run workflow**.
+1. **fun-learn-release → Actions → Release → Run workflow**.
 2. **Version:** `1.2.0`. It must be newer than the latest release.
 3. **kids-exam branch, tag or commit:** leave `main`, or enter a tag such as `v1.2.0` if you tag kids-exam too.
 4. Click **Run workflow**.

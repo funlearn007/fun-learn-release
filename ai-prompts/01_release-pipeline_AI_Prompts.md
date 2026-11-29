@@ -43,3 +43,11 @@ Verbatim (typos included) unless marked *(condensed)*; GitHub account names are 
   security report), `check.yml` (PR check with a Linux test build).
 - **Docs**: `README.md`, `USER_GUIDE.md` (the only doc inside the app), `docs/RELEASING.md`,
   `docs/SECURITY_GATE.md`, `CHANGELOG.md`.
+
+## Follow-up
+
+4. *(2026-11-29)*
+> rename repo to fun-learn-release
+
+- Local folder renamed to `fun-learn-release`; docs/RELEASING.md now uses that repository name
+  (GitHub repo not created yet, so nothing to rename there).
