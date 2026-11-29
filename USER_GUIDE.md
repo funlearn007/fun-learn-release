@@ -1,6 +1,6 @@
 # Kids Exam Studio — User guide
 
-Kids Exam Studio is a practice and exam app for children. It runs on your own computer and opens in your web browser. Nothing is sent to the internet. Students, results and settings stay on this computer.
+Kids Exam Studio is a practice and exam app for children. It works on **Windows** and **Mac**, runs on your own computer and opens in your web browser. Nothing is sent to the internet. Students, results and settings stay on this computer.
 
 ## 1. Get the app (one file, nothing to install)
 
@@ -104,3 +104,5 @@ To start completely fresh, quit the Studio and delete this folder. Everything wi
 - **Port busy:** the Studio picks the next free port by itself and shows the new address.
 - **Forgot the admin password:** quit the Studio, back up `kids_exam.db`, then delete it. The next start asks you to create a new admin account. All accounts and results will be gone unless you restore the backup.
 - **Update app says to move the app (Mac):** drag the app into **Applications**, open it from there, and try again.
+- **Update app says "No permission to replace the app" (Windows):** move `KidsExamStudio-windows-x64.exe` out of *Program Files* to your **Desktop** or **Documents**, open it from there, and try again.
+- **Windows Defender or antivirus blocks the app:** this can happen with new apps. Download it again from the official Releases page, check it with **Security check**, and if needed tell your antivirus to allow it.
