@@ -62,10 +62,10 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "Releasing v$V (latest so far: ${LATEST:-none})"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Check out the app source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ inputs.source_ref || vars.SOURCE_REF || 'main' }}
@@ -76,7 +76,7 @@ jobs:
       - id: src
         run: echo "sha=$(git -C source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -98,7 +98,7 @@ jobs:
       - name: Release security gate
         run: python build/release_gate.py --online --report security-report.md
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-report
@@ -117,10 +117,10 @@ jobs:
           - { os: macos-15-intel, platform: macos-x64 }   # Intel Macs; remove this line if GitHub retires the runner
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Check out the app source (same commit the gate checked)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ needs.gate.outputs.source_sha }}
@@ -128,7 +128,7 @@ jobs:
           path: source
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -174,7 +174,7 @@ jobs:
           python -c "import hashlib; print(hashlib.sha256(open('build/stage/manifest.json','rb').read()).hexdigest() + '  manifest-${{ matrix.platform }}.json')" > "out/manifest-${{ matrix.platform }}.sha256"
           ls -la out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: app-${{ matrix.platform }}
           path: out/*
@@ -188,9 +188,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
 
