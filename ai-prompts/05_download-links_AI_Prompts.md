@@ -23,3 +23,12 @@ Verbatim (typos included) unless marked *(condensed)*; GitHub account names are 
   `build_info.json`, which the release workflow writes), shows tables as rows, and hides `*italic*` asterisks.
 - `build/release_notes.py`: the release page's download table links each file directly (repository name from
   `GITHUB_REPOSITORY` at publish time).
+
+## Follow-up
+
+3. *(2026-11-29)*
+> Apple could not verify “Kids Exam Studio” is free of malware that may harm your Mac or compromise your privacy.
+
+- macOS 15+ no longer lets right-click → Open bypass Gatekeeper. `USER_GUIDE.md` (Mac steps), `README.md`,
+  `build/release_notes.py` and `docs/RELEASING.md` now give the current steps: **Done** → **System Settings →
+  Privacy & Security → Open Anyway** (one time), plus an optional one-line Terminal alternative.

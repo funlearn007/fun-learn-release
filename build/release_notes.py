@@ -48,7 +48,8 @@ These links always download the newest version, so they are the ones to share.
 **Already have Kids Exam Studio?** Open it and click **3 Update app**. Your students and results are kept.
 
 **First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
-Mac: unzip, drag the app into **Applications**, then right-click it → **Open** the first time.
+Mac: unzip, drag the app into **Applications** and open it. If macOS says it *could not verify* the app, click **Done**,
+then **System Settings → Privacy & Security → Open Anyway** (only the first time).
 The **User guide** button in the app explains everything else.
 
 ## Checks

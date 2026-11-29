@@ -17,7 +17,7 @@ This repository turns the **kids-exam** app into **one program file for Windows 
    **Sharing the app?** Send people these download links. Copy them from this page: right-click a file name → *Copy link*. They always point to the newest version, so they never need updating.
 2. Run it:
    - **Windows:** double-click the `.exe`. The first time, if Windows warns, click **More info → Run anyway**.
-   - **Mac:** unzip, drag **Kids Exam Studio.app** into **Applications**, then right-click it → **Open** the first time.
+   - **Mac:** unzip, drag **Kids Exam Studio.app** into **Applications** and double-click it. The first time, macOS says it *could not verify* the app: click **Done**, then go to **System Settings → Privacy & Security → Open Anyway**.
 
    A small **Kids Exam Studio** window opens with six buttons: **Start app**, **Stop app**, **Update app**, **User guide**, **Security check** and **Quit**. It looks and works the same on Windows and Mac.
 3. Click **Start app**. The app opens in your browser. The first time, create the admin account (there is no built-in password).
@@ -35,7 +35,7 @@ Every part of this project works on **both Windows and macOS**:
 | Checked on every PR by | `check.yml` → **windows-x64** | `check.yml` → **macos-arm64** |
 | Update app | renames the running `.exe`, swaps in the new one, restarts | swaps the `.app` bundle in its folder, restarts |
 | User data folder | `%LOCALAPPDATA%\KidsExamStudio` | `~/Library/Application Support/KidsExamStudio` |
-| First-launch warning (unsigned) | SmartScreen: **More info → Run anyway** | Gatekeeper: right-click → **Open** |
+| First-launch warning (unsigned) | SmartScreen: **More info → Run anyway** | Gatekeeper: **Done**, then **System Settings → Privacy & Security → Open Anyway** |
 | Test build on your own computer | [RELEASING § 3.2](docs/RELEASING.md#32-on-windows) | [RELEASING § 3.1](docs/RELEASING.md#31-on-a-mac) |
 
 **Rule for every change:** design it for both systems, test it on both (the PR check builds both), and document both in USER_GUIDE.md and docs/RELEASING.md.

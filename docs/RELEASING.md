@@ -204,7 +204,7 @@ A local test copy says **"not built by the release workflow"** when you click **
 | **Intel Mac runner unavailable** | GitHub retires old runners now and then. Remove the `macos-15-intel` line in `release.yml` (through a PR), and tell Intel Mac users to stay on their last version. |
 | **A published release is broken** | Publish a fixed **newer** version (for example 1.2.1). Users then get it through **Update app**. Don't reuse a version number. If needed, edit the bad release on GitHub, tick **Set as a pre-release** and add a warning. **Update app** ignores pre-releases, so users won't be offered it. Avoid deleting releases: that breaks the history. |
 | **Token expired** (private kids-exam) | The **Check out the app source** step fails. Make a new token (1.3) and update the `SOURCE_REPO_TOKEN` secret. |
-| **Users see "Windows protected your PC" or "cannot be opened" on Mac** | This is normal for unsigned apps. USER_GUIDE § 1 explains the one-time click-through. To remove it, see section 6. |
+| **Users see "Windows protected your PC", or on Mac "Apple could not verify … is free of malware"** | This is normal for apps that aren't signed and notarized. Windows: **More info → Run anyway**. Mac (macOS 15 and newer no longer allows right-click → Open): **Done**, then **System Settings → Privacy & Security → Open Anyway**. USER_GUIDE § 1 has the steps. To remove the warnings, see section 6. |
 
 ---
 
