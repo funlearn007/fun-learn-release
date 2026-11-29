@@ -1,0 +1,6 @@
+# Tools used only to BUILD and CHECK a release (never shipped inside the app).
+pyinstaller>=6.16,<7        # 6.16+ supports Python 3.14
+pyinstaller-hooks-contrib>=2025.9
+bandit>=1.8.6               # static security checks (release gate)
+pip-audit>=2.9              # known vulnerabilities in the bundled modules (release gate --online)
+pillow>=11.3                # draws the app icon at build time

@@ -1,0 +1,106 @@
+# Kids Exam Studio — User guide
+
+Kids Exam Studio is a practice and exam app for children. It runs on your own computer and opens in your web browser. Nothing is sent to the internet. Students, results and settings stay on this computer.
+
+## 1. Get the app (one file, nothing to install)
+
+Download the file for your computer from the **Releases** page:
+
+- **Windows:** `KidsExamStudio-windows-x64.exe`
+- **Mac with Apple chip (M1, M2, M3 …):** `KidsExamStudio-macos-arm64.zip`
+- **Mac with Intel chip:** `KidsExamStudio-macos-x64.zip`
+
+You don't need Python, a terminal or any setup.
+
+### Windows
+
+1. Move `KidsExamStudio-windows-x64.exe` to a folder you keep, for example **Documents** or the **Desktop**.
+2. Double-click it.
+3. The first time, Windows may show **"Windows protected your PC"**. This happens because the app is new and not from a big company. Click **More info → Run anyway**.
+
+### Mac
+
+1. Double-click the downloaded `.zip`. You get **Kids Exam Studio.app**.
+2. Drag **Kids Exam Studio.app** into your **Applications** folder. This step is needed for **Update app** to work.
+3. The first time, open it like this: **right-click (or Control-click) the app → Open → Open**. Or, if macOS says it "cannot be opened", go to **System Settings → Privacy & Security** and click **Open Anyway**.
+4. After the first time, open it by double-clicking, like any app.
+
+## 2. The Studio window
+
+The Studio window has six buttons. You can click one, or press its number on the keyboard.
+
+- **1  Start app:** starts the app and opens it in your browser.
+- **2  Stop app:** stops the app. The practice timer only counts time while the page is open, so stopping pauses it.
+- **3  Update app:** checks for a newer version, downloads it, checks it, and restarts into it. Your students and results are kept.
+- **4  User guide:** shows this guide.
+- **5  Security check:** checks that the app is safe and complete (see section 6).
+- **0  Quit:** stops the app and closes the window.
+
+The top-right corner shows **● Running** with the address (for example `http://localhost:5050`). Click it to open the app in your browser again. Everything runs inside this one window. No other windows or terminals open.
+
+## 3. First time: create the admin account
+
+The app has **no built-in admin password**. The first time you click **Start app**, the browser shows **Welcome! Let's set up**:
+
+1. Choose a login ID and a password (at least 8 characters). Keep them safe: this account can see every student's results and change settings.
+2. Click **Create admin account**, then log in with it.
+
+This can only be done on the computer that runs the app.
+
+## 4. Students
+
+- **Students sign up themselves:** on the login page, click **Create a student account**. They pick a name, an avatar, a login ID and a password.
+- **The admin manages them:** the admin sees every student's results in **Admin → Overview**, resets forgotten passwords in **Admin → Users**, and gives work in **Admin → Assignments**.
+
+## 5. Using the app
+
+- The **Dashboard** shows the learning categories (for example Beaver Computing Challenge and Flag Challenge). Each one has **Practice** and **Exams**.
+- **Practice:** answer questions one at a time, with feedback and explanations.
+- **Exams:** full papers with a score at the end, plus a review of every answer.
+- **Read aloud:** questions and options can be read out in English, Hindi or both.
+- **Results:** students see their own progress. The admin sees everyone's.
+
+## 6. Security check
+
+Click **5 Security check** whenever you like. It checks:
+
+- **Integrity:** every app file (pages, questions, pictures) is exactly as it was built.
+- **Official copy:** your app matches the one published on the Releases page. This needs internet; without internet it is skipped.
+- **Modules:** the building blocks inside the app are recent, secure versions.
+- **Advisories:** asks OSV.dev, a public security database, whether problems were found in those versions. Only the module names and versions are sent.
+- **Settings:** the app only answers on this computer, the debugger is off, your data folder is private, and an admin account exists.
+
+If something shows **✘**, download the app again from the Releases page, or click **Update app**.
+
+## 7. Updates
+
+When a new version is out, the Studio shows **★ Version … is available** when it starts. Click **3 Update app**:
+
+1. It downloads the new version from the official Releases page.
+2. It checks the download with SHA-256. If the check fails, nothing is changed.
+3. It replaces the app and opens the new version.
+
+Your students, results and settings are **not** touched by updates.
+
+## 8. Where your data is kept
+
+Your data is kept outside the app, so updates and re-downloads don't affect it:
+
+- **Windows:** `%LOCALAPPDATA%\KidsExamStudio`. Paste this into the File Explorer address bar.
+- **Mac:** `~/Library/Application Support/KidsExamStudio`. In Finder, choose **Go → Go to Folder…** and paste it.
+
+Important files:
+
+- `kids_exam.db`: all accounts and results. **Back it up**: quit the Studio first, then copy this file somewhere safe.
+- `settings.json` (optional): create it to change the port, for example `{"port": 5060}`, or to turn off the update check with `{"check_for_updates": false}`.
+- `studio.log`: messages from the app, useful if something goes wrong.
+
+To start completely fresh, quit the Studio and delete this folder. Everything will be lost, including the admin account.
+
+## 9. Problems?
+
+- **"Kids Exam Studio is already open":** look for its window. It may be behind other windows or minimised.
+- **The browser page doesn't load:** click **Start app** again, or the address in the top-right corner.
+- **Port busy:** the Studio picks the next free port by itself and shows the new address.
+- **Forgot the admin password:** quit the Studio, back up `kids_exam.db`, then delete it. The next start asks you to create a new admin account. All accounts and results will be gone unless you restore the backup.
+- **Update app says to move the app (Mac):** drag the app into **Applications**, open it from there, and try again.
