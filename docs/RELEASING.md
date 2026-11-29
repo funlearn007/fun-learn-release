@@ -29,12 +29,28 @@ The repository must be **public**. Users then download releases and **Update app
 
 ### 1.2 Repository settings (GitHub → Settings)
 
-| Setting | Value | Why |
-|---|---|---|
-| **Actions → General → Workflow permissions** | leave the default (*Read*) | The release job asks for write access itself, only to create the release. |
-| **General → Pull Requests** | Allow merge commits **and** squash merging | Same as kids-exam: every commit stays trackable. |
-| **Branches → Add rule for `main`** | Require a pull request before merging; require status checks **Check / windows-x64** and **Check / macos-arm64**; allow administrators to bypass | All changes go through a PR. The Windows and Mac test builds must both pass. |
-| **Tags → Rulesets** (optional) | Protect `v*` tags from deletion | Keeps the version history intact. |
+**a) Actions:** nothing to change. Leave **Settings → Actions → General → Workflow permissions** on the default (*Read*). The release job asks for write access itself, only to create the release.
+
+**b) Pull requests:** in **Settings → General → Pull Requests**, tick **Allow merge commits** and **Allow squash merging**. This matches kids-exam: every commit stays trackable.
+
+**c) Protect `main` with a ruleset:** go to **Settings → Branches → Add branch ruleset**. On some accounts it's **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
+
+| Field | Set to |
+|---|---|
+| **Ruleset Name** | any name, e.g. `firstrule` |
+| **Enforcement status** | **Active** |
+| **Bypass list** | **Add bypass → Repository admin**. This lets you merge in an emergency. |
+| **Target branches** | **Add target → Include by pattern → `main`** (or **Include default branch**) |
+| **Branch rules** (tick these) | ☑ **Restrict deletions** |
+| | ☑ **Require a pull request before merging**. Required approvals can stay **0** when you work alone. |
+| | ☑ **Require status checks to pass**, then **Add checks**: type `windows-x64` and pick **windows-x64 (GitHub Actions)**, then type `macos-arm64` and pick **macos-arm64 (GitHub Actions)** |
+| | ☑ **Block force pushes** |
+
+Click **Create**. From then on, nothing can be merged into `main` unless the Windows **and** Mac test builds pass.
+
+> The checks only appear in the **Add checks** search after they have run once. Open a PR first, or run **Actions → Check → Run workflow**.
+
+**d) Protect release tags (optional, recommended):** go to **Settings → Rules → Rulesets → New ruleset → New tag ruleset**. Settings: Name `release-tags`, **Active**, bypass **Repository admin**, target **Include by pattern → `v*`**, and tick **Restrict deletions** and **Restrict updates**. This stops anyone from deleting or moving a published version's tag, so the version history stays intact.
 
 ### 1.3 Let the workflow read kids-exam
 
