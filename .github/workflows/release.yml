@@ -32,6 +32,8 @@ env:
   # the app's source repository: repository variable SOURCE_REPO, or <this owner>/kids-exam
   SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
   PYTHON_VERSION: "3.14"
+  ASSET_PREFIX: FunLearn         # download file names (must match ASSET_PREFIX in studio/appinfo.py)
+  LEGACY_PREFIX: KidsExamStudio  # old names, still attached so v1.0.0 copies can update; see docs/RELEASING.md § 4
   PYTHONUTF8: "1"               # UTF-8 output on Windows runners too
   PYTHONIOENCODING: "utf-8"
 
@@ -167,10 +169,13 @@ jobs:
         run: |
           mkdir -p out
           if [ "$RUNNER_OS" = "Windows" ]; then
-            cp dist/KidsExamStudio.exe "out/KidsExamStudio-${{ matrix.platform }}.exe"
+            cp dist/KidsExamStudio.exe "out/${ASSET_PREFIX}-${{ matrix.platform }}.exe"
+            [ -n "$LEGACY_PREFIX" ] && cp dist/KidsExamStudio.exe "out/${LEGACY_PREFIX}-${{ matrix.platform }}.exe"
           else
-            ditto -c -k --keepParent "dist/Kids Exam Studio.app" "out/KidsExamStudio-${{ matrix.platform }}.zip"
+            ditto -c -k --keepParent "dist/Kids Exam Studio.app" "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip"
+            [ -n "$LEGACY_PREFIX" ] && cp "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip" "out/${LEGACY_PREFIX}-${{ matrix.platform }}.zip"
           fi
+          true
           python -c "import hashlib; print(hashlib.sha256(open('build/stage/manifest.json','rb').read()).hexdigest() + '  manifest-${{ matrix.platform }}.json')" > "out/manifest-${{ matrix.platform }}.sha256"
           ls -la out
 
@@ -197,9 +202,9 @@ jobs:
       - name: Collect files + checksums
         run: |
           mkdir -p release
-          find artifacts -type f \( -name 'KidsExamStudio-*' \) -exec cp {} release/ \;
+          find artifacts -type f \( -name "${ASSET_PREFIX}-*" -o -name "${LEGACY_PREFIX:-none}-*" \) -exec cp {} release/ \;
           cp artifacts/security-report/security-report.md release/
-          ( cd release && sha256sum KidsExamStudio-* ) > release/SHA256SUMS.txt
+          ( cd release && sha256sum ${ASSET_PREFIX}-* ${LEGACY_PREFIX:+${LEGACY_PREFIX}-*} ) > release/SHA256SUMS.txt
           cat artifacts/*/manifest-*.sha256 >> release/SHA256SUMS.txt
           cat release/SHA256SUMS.txt
 

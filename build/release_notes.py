@@ -39,11 +39,12 @@ def main():
 
 | Computer | File |
 |---|---|
-| Windows 10 / 11 | {dl("KidsExamStudio-windows-x64.exe")} |
-| Mac with Apple chip (M1, M2, M3 …) | {dl("KidsExamStudio-macos-arm64.zip")} |
-| Mac with Intel chip | {dl("KidsExamStudio-macos-x64.zip")} |
+| Windows 10 / 11 | {dl("FunLearn-windows-x64.exe")} |
+| Mac with Apple chip (M1, M2, M3 …) | {dl("FunLearn-macos-arm64.zip")} |
+| Mac with Intel chip | {dl("FunLearn-macos-x64.zip")} |
 
 These links always download the newest version, so they are the ones to share.
+The `KidsExamStudio-…` files are the same apps under their old names, kept only so older copies can update themselves.
 
 **Already have Kids Exam Studio?** Open it and click **3 Update app**. Your students and results are kept.
 

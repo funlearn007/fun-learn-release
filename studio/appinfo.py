@@ -12,7 +12,8 @@ can replace the app without touching it:
 import json, os, platform, sys
 
 APP_NAME = "Kids Exam Studio"
-APP_ID = "KidsExamStudio"
+APP_ID = "KidsExamStudio"      # data-folder name: never change it, or users lose their data on update
+ASSET_PREFIX = "FunLearn"      # download file names: FunLearn-windows-x64.exe, FunLearn-macos-arm64.zip …
 FROZEN = bool(getattr(sys, "frozen", False))
 OS = {"Darwin": "macOS", "Windows": "Windows"}.get(platform.system(), "Linux")
 
