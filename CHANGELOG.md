@@ -7,7 +7,8 @@ Each release on the Releases page uses the matching section below as its **What'
 - **Kids Exam Studio is now Fun Learn Studio.** New names for the window, the Mac app (**Fun Learn Studio.app**) and
   the data folder (`FunLearnStudio`). Nothing is lost: the first start moves the old `KidsExamStudio` folder there and
   renames the database to `fun_learn.db`. A Mac app updated from an older version gets the new name automatically.
-- The 🌍 World Flag Tour now works in the downloaded app (its map data was missing from the package).
+- The 🌍 World Flag Tour now works in the downloaded app (its map data was missing from the package), including its
+  editable files (facts, national birds / animals, commentary, settings) and the animal photos and calls.
 
 ## 1.0.1 — 2026-11-29
 
