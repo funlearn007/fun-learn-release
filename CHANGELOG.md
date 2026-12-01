@@ -19,17 +19,17 @@ Each release on the Releases page uses the matching section below as its **What'
   - How fast: the time per country and the wrong tries — fastest, slowest, average and median — on the end card and
     on the dashboard.
   - Facts, commentary, birds / animals and settings are plain text files that can be changed any time.
+  - Streaks: every right answer counts (also one found after a wrong try), and each streak has its own line —
+    "Three in a row!", "Ganguli's sixer!" for 6, "Thala for a reason!" for 7 … — with lots of new commentary from Hopper.
 - Flag Challenge: "Practice questions by Continents", "Flags questions by pie charts" and "Flags questions by
   description" (new names).
 - Fix: the top bar of practice and exam pages is back on one line.
-- Downloads now only use the `FunLearn-…` file names. Version 1.0.0 can't update itself to 1.1.0: download it once
-  (your data is kept).
-
-## 1.0.1 — 2026-11-29
-
-- New download file names: `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip`, `FunLearn-macos-x64.zip`. Copies under the old file names were attached too, so that v1.0.0 could update itself.
-- Fix: logging in no longer shows "Your page expired" at random. An out-of-date login page now refreshes itself, and each copy of the app keeps its own login.
-- User guide: direct download links for Windows and Mac, and the current macOS steps for the first launch (**System Settings → Privacy & Security → Open Anyway**).
+- Logging in no longer shows "Your page expired" at random: an out-of-date login page refreshes itself, and each copy
+  of the app keeps its own login.
+- User guide: direct download links for Windows and Mac, and the current macOS steps for the first launch
+  (**System Settings → Privacy & Security → Open Anyway**).
+- Downloads use the new file names `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip` and
+  `FunLearn-macos-x64.zip`. Version 1.0.0 can't update itself to 1.1.0: download it once (your data is kept).
 
 ## 1.0.0 — first release
 
