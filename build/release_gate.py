@@ -40,7 +40,7 @@ PKG = "fun_learn" if os.path.isdir(os.path.join(STAGE, "fun_learn")) else "kids_
 STUDIO = os.path.join(REPO, "studio")
 
 ALLOWED_EXT = {".py", ".html", ".css", ".js", ".yaml", ".yml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".json",
-               ".mp3", ".ogg", ".wav"}   # sounds: optional World Flag Tour recordings
+               ".mp3", ".m4a", ".ogg", ".wav"}   # sounds: World Flag Tour recordings
 ALLOWED_TOP = {"fun_learn", "kids_exam", "content", "USER_GUIDE.md", "default_settings.json", "build_info.json",
                "secure_minimums.json", "manifest.json"}
 FORBIDDEN_NAMES = re.compile(r"(?i)(^|/)(ai[-_]?prompts?|docs|scripts|security|data|\.git|\.github|\.venv|\.idea|"

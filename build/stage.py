@@ -36,7 +36,9 @@ ALLOW = [  # (glob relative to the source repo, ...) — "**" = any depth
     "content/*/questions/*.yaml",
     "content/*/materials/**/*.html",
     "content/*/tour.json",              # 🌍 World Flag Tour data (made by the app's build_tour.py)
-    "content/*/sounds/*.mp3",           # optional real animal / bird recordings for the tour
+    "content/*/tour/*.yaml",            # its editable files: facts, national animals, commentary, settings, credits
+    "content/*/sounds/*.mp3",           # real animal / bird recordings for the tour (get_animal_media.py)
+    "content/*/sounds/*.m4a",
     "content/*/sounds/*.ogg",
     "content/*/sounds/*.wav",
     "content/*/images/**/*.svg",
