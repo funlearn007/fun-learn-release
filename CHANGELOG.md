@@ -2,7 +2,7 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
-## 1.1.0 — 2026-12-01
+## 1.2.0 — 2026-12-01
 
 - **New name: Fun Learn Studio** — the window, the Mac app (**Fun Learn Studio.app**) and the data folder
   (`FunLearnStudio`). Nothing is lost: the first start moves your existing data there automatically, and a Mac app
@@ -29,7 +29,7 @@ Each release on the Releases page uses the matching section below as its **What'
 - User guide: direct download links for Windows and Mac, and the current macOS steps for the first launch
   (**System Settings → Privacy & Security → Open Anyway**).
 - Downloads use the new file names `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip` and
-  `FunLearn-macos-x64.zip`. Version 1.0.0 can't update itself to 1.1.0: download it once (your data is kept).
+  `FunLearn-macos-x64.zip`. Version 1.0.0 can't update itself to 1.2.0: download it once (your data is kept).
 
 ## 1.0.0 — first release
 

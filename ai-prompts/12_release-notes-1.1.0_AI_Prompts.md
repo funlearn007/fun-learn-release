@@ -17,3 +17,9 @@ Verbatim (typos included) unless marked *(condensed)*; GitHub account names are 
   is 1.1.0, built from fun-learn main (everything up to PR #21).
 - CHANGELOG 1.1.0: the streak changes and new commentary added; the 1.0.1 items (login fix, download links, new file
   names) folded into 1.1.0, since 1.0.1 was never published — its section removed.
+
+2. *(≈ 2026-12-01 06:35 UTC)*
+> need version 1.2.0
+
+- The next release is **1.2.0** (not 1.1.0): CHANGELOG heading, the 1.0.0 note, release.yml and docs/RELEASING.md
+  say 1.2.0. (The branch keeps its name, it was already pushed.)
