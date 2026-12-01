@@ -15,8 +15,7 @@ if not os.path.isfile(os.path.join(STAGE, "manifest.json")):
     raise SystemExit("Run build/stage.py (and build/release_gate.py) first.")
 
 sys.path.insert(0, STAGE)
-# the web app's package: fun_learn (kids_exam in app source from before the rename)
-PKG = "fun_learn" if os.path.isdir(os.path.join(STAGE, "fun_learn")) else "kids_exam"
+PKG = "fun_learn"   # the web app's package
 datas = [
     (os.path.join(STAGE, PKG, "templates"), f"{PKG}/templates"),
     (os.path.join(STAGE, PKG, "static"), f"{PKG}/static"),

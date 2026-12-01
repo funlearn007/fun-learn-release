@@ -23,7 +23,7 @@ OS = {"Darwin": "macOS", "Windows": "Windows"}.get(platform.system(), "Linux")
 def bundle_dir():
     if FROZEN:
         return getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
-    src = os.environ.get("FUN_LEARN_SOURCE") or os.environ.get("KIDS_EXAM_SOURCE")
+    src = os.environ.get("FUN_LEARN_SOURCE")
     if src:
         return os.path.abspath(src)
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +41,7 @@ def _base():
 
 
 def data_dir():
-    custom = os.environ.get("FUN_LEARN_DATA") or os.environ.get("KIDS_EXAM_DATA")
+    custom = os.environ.get("FUN_LEARN_DATA")
     if custom:
         return custom
     new, old = os.path.join(_base(), APP_ID), os.path.join(_base(), LEGACY_ID)
@@ -52,7 +52,7 @@ def data_dir():
 def migrate_data():
     """Move the old KidsExamStudio data folder to FunLearnStudio. Called only while this copy holds the
     single-instance lock (no other copy is running). If the move fails, the old folder simply stays in use."""
-    if os.environ.get("FUN_LEARN_DATA") or os.environ.get("KIDS_EXAM_DATA"):
+    if os.environ.get("FUN_LEARN_DATA"):
         return
     new, old = os.path.join(_base(), APP_ID), os.path.join(_base(), LEGACY_ID)
     if os.path.exists(new) or not os.path.isdir(old):

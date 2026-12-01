@@ -33,7 +33,7 @@ env:
   SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/fun-learn', github.repository_owner) }}
   PYTHON_VERSION: "3.14"
   ASSET_PREFIX: FunLearn         # download file names (must match ASSET_PREFIX in studio/appinfo.py)
-  LEGACY_PREFIX: KidsExamStudio  # old names, still attached so v1.0.0 copies can update; see docs/RELEASING.md § 4
+  LEGACY_PREFIX: ""              # no copies under old names any more (from 1.1.0); see docs/RELEASING.md § 4
   PYTHONUTF8: "1"               # UTF-8 output on Windows runners too
   PYTHONIOENCODING: "utf-8"
 

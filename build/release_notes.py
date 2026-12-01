@@ -44,9 +44,9 @@ def main():
 | Mac with Intel chip | {dl("FunLearn-macos-x64.zip")} |
 
 These links always download the newest version, so they are the ones to share.
-The `KidsExamStudio-…` files are the same apps under their old names, kept only so older copies can update themselves.
 
-**Already have Fun Learn Studio (called Kids Exam Studio before)?** Open it and click **3 Update app**. Your students and results are kept.
+**Already have Fun Learn Studio?** Open it and click **3 Update app**. Your students and results are kept.
+(Version 1.0.0 can't update itself to this version: download it once from the links above — your data is kept.)
 
 **First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
 Mac: unzip, drag the app into **Applications** and open it. If macOS says it *could not verify* the app, click **Done**,
