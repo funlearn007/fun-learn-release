@@ -1,6 +1,6 @@
-# Kids Exam Studio — User guide
+# Fun Learn Studio — User guide
 
-Kids Exam Studio is a practice and exam app for children. It works on **Windows** and **Mac**, runs on your own computer and opens in your web browser. Nothing is sent to the internet. Students, results and settings stay on this computer.
+Fun Learn Studio is a practice and exam app for children. It works on **Windows** and **Mac**, runs on your own computer and opens in your web browser. Nothing is sent to the internet. Students, results and settings stay on this computer.
 
 ## 1. Get the app (one file, nothing to install)
 
@@ -26,15 +26,15 @@ You don't need Python, a terminal or any setup.
 
 ### Mac
 
-1. Double-click the downloaded `.zip`. You get **Kids Exam Studio.app**.
-2. Drag **Kids Exam Studio.app** into your **Applications** folder. This step is needed for **Update app** to work.
-3. Double-click it. The first time, macOS says **"Apple could not verify 'Kids Exam Studio' is free of malware…"**. This is normal: the app isn't registered with Apple, which costs money every year. Click **Done**, not *Move to Trash*.
-4. Open **System Settings → Privacy & Security** and scroll down to **Security**. Next to *"Kids Exam Studio" was blocked…*, click **Open Anyway**. Confirm with your password or Touch ID, then click **Open Anyway** again.
+1. Double-click the downloaded `.zip`. You get **Fun Learn Studio.app**.
+2. Drag **Fun Learn Studio.app** into your **Applications** folder. This step is needed for **Update app** to work.
+3. Double-click it. The first time, macOS says **"Apple could not verify 'Fun Learn Studio' is free of malware…"**. This is normal: the app isn't registered with Apple, which costs money every year. Click **Done**, not *Move to Trash*.
+4. Open **System Settings → Privacy & Security** and scroll down to **Security**. Next to *"Fun Learn Studio" was blocked…*, click **Open Anyway**. Confirm with your password or Touch ID, then click **Open Anyway** again.
 5. That's it. From now on it opens with a normal double-click, even after **Update app**.
 
    *Prefer Terminal?* After step 2, this one line does the same thing:
 
-        xattr -dr com.apple.quarantine "/Applications/Kids Exam Studio.app"
+        xattr -dr com.apple.quarantine "/Applications/Fun Learn Studio.app"
 
 
 ## 2. The Studio window
@@ -98,12 +98,13 @@ Your students, results and settings are **not** touched by updates.
 
 Your data is kept outside the app, so updates and re-downloads don't affect it:
 
-- **Windows:** `%LOCALAPPDATA%\KidsExamStudio`. Paste this into the File Explorer address bar.
-- **Mac:** `~/Library/Application Support/KidsExamStudio`. In Finder, choose **Go → Go to Folder…** and paste it.
+- **Windows:** `%LOCALAPPDATA%\FunLearnStudio`. Paste this into the File Explorer address bar.
+- **Mac:** `~/Library/Application Support/FunLearnStudio`. In Finder, choose **Go → Go to Folder…** and paste it.
+- Used the app when it was called **Kids Exam Studio**? Its folder (`KidsExamStudio`) is moved here automatically the first time the new version starts — all students and results are kept.
 
 Important files:
 
-- `kids_exam.db`: all accounts and results. **Back it up**: quit the Studio first, then copy this file somewhere safe.
+- `fun_learn.db`: all accounts and results. **Back it up**: quit the Studio first, then copy this file somewhere safe.
 - `settings.json` (optional): create it to change the port, for example `{"port": 5060}`, or to turn off the update check with `{"check_for_updates": false}`.
 - `studio.log`: messages from the app, useful if something goes wrong.
 
@@ -111,10 +112,10 @@ To start completely fresh, quit the Studio and delete this folder. Everything wi
 
 ## 9. Problems?
 
-- **"Kids Exam Studio is already open":** look for its window. It may be behind other windows or minimised.
+- **"Fun Learn Studio is already open":** look for its window. It may be behind other windows or minimised.
 - **The browser page doesn't load:** click **Start app** again, or the address in the top-right corner.
 - **Port busy:** the Studio picks the next free port by itself and shows the new address.
-- **Forgot the admin password:** quit the Studio, back up `kids_exam.db`, then delete it. The next start asks you to create a new admin account. All accounts and results will be gone unless you restore the backup.
+- **Forgot the admin password:** quit the Studio, back up `fun_learn.db`, then delete it. The next start asks you to create a new admin account. All accounts and results will be gone unless you restore the backup.
 - **Update app says to move the app (Mac):** drag the app into **Applications**, open it from there, and try again.
 - **Update app says "No permission to replace the app" (Windows):** move `FunLearn-windows-x64.exe` out of *Program Files* to your **Desktop** or **Documents**, open it from there, and try again.
 - **Windows Defender or antivirus blocks the app:** this can happen with new apps. Download it again from the official Releases page, check it with **Security check**, and if needed tell your antivirus to allow it.

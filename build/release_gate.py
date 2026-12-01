@@ -35,10 +35,13 @@ for _s in (sys.stdout, sys.stderr):
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STAGE = os.path.join(HERE, "stage")
+# the web app's package: fun_learn (kids_exam in app source from before the rename)
+PKG = "fun_learn" if os.path.isdir(os.path.join(STAGE, "fun_learn")) else "kids_exam"
 STUDIO = os.path.join(REPO, "studio")
 
-ALLOWED_EXT = {".py", ".html", ".css", ".js", ".yaml", ".yml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".json"}
-ALLOWED_TOP = {"kids_exam", "content", "USER_GUIDE.md", "default_settings.json", "build_info.json",
+ALLOWED_EXT = {".py", ".html", ".css", ".js", ".yaml", ".yml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".json",
+               ".mp3", ".ogg", ".wav"}   # sounds: optional World Flag Tour recordings
+ALLOWED_TOP = {"fun_learn", "kids_exam", "content", "USER_GUIDE.md", "default_settings.json", "build_info.json",
                "secure_minimums.json", "manifest.json"}
 FORBIDDEN_NAMES = re.compile(r"(?i)(^|/)(ai[-_]?prompts?|docs|scripts|security|data|\.git|\.github|\.venv|\.idea|"
                              r"tests?|node_modules)(/|$)|\.(db|sqlite3?|pem|key|p12|pfx|log|pid|env|tgz|zip|bak)$|"
@@ -253,8 +256,8 @@ def check_python(g, base, label, launcher=False):
 
 # ---------------------------------------------------------------------------------------------- WEB
 def check_web(g):
-    init = read_text(os.path.join(STAGE, "kids_exam", "__init__.py")) or ""
-    sec = read_text(os.path.join(STAGE, "kids_exam", "security.py")) or ""
+    init = read_text(os.path.join(STAGE, PKG, "__init__.py")) or ""
+    sec = read_text(os.path.join(STAGE, PKG, "security.py")) or ""
     req = [("SESSION_COOKIE_HTTPONLY=True", init, "WEB-COOKIE", "session cookie is not HttpOnly"),
            ("SESSION_COOKIE_SAMESITE", init, "WEB-COOKIE", "session cookie has no SameSite setting"),
            ("security.init_app(app)", init, "WEB-WIRE", "security module (CSRF, headers, host check) not wired in"),
@@ -266,9 +269,9 @@ def check_web(g):
     for needle, text, rule, msg in req:
         g.count("web settings checked")
         if needle not in text:
-            g.add("HIGH", rule, "kids_exam", msg)
+            g.add("HIGH", rule, PKG, msg)
     if re.search(r"SECRET_KEY\s*=\s*['\"]", init):
-        g.add("HIGH", "WEB-KEY", "kids_exam/__init__.py", "hard-coded SECRET_KEY")
+        g.add("HIGH", "WEB-KEY", f"{PKG}/__init__.py", "hard-coded SECRET_KEY")
 
 
 # ---------------------------------------------------------------------------------------------- XSS (content)
@@ -349,7 +352,7 @@ def check_bandit(g):
     if not exe:
         g.add("INFO", "BAN-SKIP", "bandit", "Bandit not installed — skipped (the release workflow installs it)")
         return
-    targets = [os.path.join(STAGE, "kids_exam"), STUDIO]
+    targets = [os.path.join(STAGE, PKG), STUDIO]
     r = subprocess.run([exe, "-q", "-r", *targets, "-f", "json", "--severity-level", "medium"],
                        capture_output=True, text=True)
     try:
@@ -419,7 +422,7 @@ def main():
         check_package(g)
         check_text(g, STAGE, "package")
         check_text(g, STUDIO, "studio")
-        check_python(g, os.path.join(STAGE, "kids_exam"), "kids_exam")
+        check_python(g, os.path.join(STAGE, PKG), PKG)
         check_python(g, STUDIO, "studio", launcher=True)
         check_web(g)
         check_content(g)

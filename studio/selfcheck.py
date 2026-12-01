@@ -157,7 +157,9 @@ def settings_check(server_state, out):
         key = os.path.join(d, "secret_key")
         if os.path.exists(key) and os.stat(key).st_mode & 0o077:
             out("! The session key file can be read by other users of this computer.")
-    db = os.path.join(d, "kids_exam.db")
+    db = os.path.join(d, "fun_learn.db")
+    if not os.path.exists(db):
+        db = os.path.join(d, "kids_exam.db")   # renamed to fun_learn.db when the app next starts
     if os.path.exists(db):
         try:
             con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -174,7 +176,7 @@ def settings_check(server_state, out):
 
 def run(server_state, out):
     info = build_info()
-    out(f"Kids Exam Studio v{info['version'].lstrip('v')}  ·  {OS}")
+    out(f"Fun Learn Studio v{info['version'].lstrip('v')}  ·  {OS}")
     rc, msha = integrity(out)
     rc |= official(msha, out)
     r2, found = modules(out)

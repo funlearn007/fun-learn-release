@@ -1,4 +1,4 @@
-"""Kids Exam Studio — the one program users run.
+"""Fun Learn Studio — the one program users run.
 
 A small window with six buttons. The web app runs inside this same program (no extra windows, no terminal):
 
@@ -34,7 +34,7 @@ def _args(argv):
 
 OPTS = _args(sys.argv[1:])
 if OPTS["source"]:
-    os.environ["KIDS_EXAM_SOURCE"] = os.path.abspath(OPTS["source"])
+    os.environ["FUN_LEARN_SOURCE"] = os.path.abspath(OPTS["source"])
 
 
 def _prepare_data():
@@ -46,9 +46,11 @@ def _prepare_data():
         except OSError:
             pass
     if not appinfo.FROZEN and bundle_dir() not in sys.path:
-        sys.path.insert(0, bundle_dir())      # run from source: import the staged kids_exam package
-    os.environ["KIDS_EXAM_DATA"] = d
-    os.environ["KIDS_EXAM_CONTENT"] = os.path.join(bundle_dir(), "content")
+        sys.path.insert(0, bundle_dir())      # run from source: import the staged fun_learn package
+    os.environ["FUN_LEARN_DATA"] = d
+    os.environ["FUN_LEARN_CONTENT"] = os.path.join(bundle_dir(), "content")
+    os.environ["KIDS_EXAM_DATA"] = d          # the same for app source from before the rename (older tags)
+    os.environ["KIDS_EXAM_CONTENT"] = os.environ["FUN_LEARN_CONTENT"]
     # a windowed program has no console: send messages to a log file in the data folder
     log_path = os.path.join(d, "studio.log")
     try:
@@ -128,7 +130,10 @@ class Server:
             return 0
         from werkzeug.serving import make_server
         if self.app is None:
-            from kids_exam import create_app
+            try:
+                from fun_learn import create_app
+            except ImportError:                   # app source from before the rename (Kids Exam Studio)
+                from kids_exam import create_app
             self.app = create_app()
             self.app.debug = False
         want = settings()["port"]
@@ -142,7 +147,7 @@ class Server:
         self.port = port
         self.thread = threading.Thread(target=self.srv.serve_forever, name="web", daemon=True)
         self.thread.start()
-        out(f"✔ Kids Exam Studio is running at {self.url}")
+        out(f"✔ Fun Learn Studio is running at {self.url}")
         return 0
 
     def stop(self, out):
@@ -272,7 +277,7 @@ def show_guide(root):
     import tkinter as tk
     from tkinter import font as tkfont
     win = tk.Toplevel(root)
-    win.title("Kids Exam Studio — User guide")
+    win.title("Fun Learn Studio — User guide")
     win.geometry("820x640")
     t = tk.Text(win, wrap="word", padx=18, pady=14, relief="flat")
     sb = tk.Scrollbar(win, command=t.yview)
@@ -357,7 +362,7 @@ def run_window(studio):
 
     top = tk.Frame(root, padx=16, pady=12)
     top.pack(fill="x")
-    tk.Label(top, text="🦫  Kids Exam Studio", font=tkfont.Font(size=20, weight="bold")).pack(side="left")
+    tk.Label(top, text="🦫  Fun Learn Studio", font=tkfont.Font(size=20, weight="bold")).pack(side="left")
     status = tk.Label(top, text="○ Stopped", font=mid, fg="#8a8a8a", cursor="hand2")
     status.pack(side="right")
 
@@ -536,7 +541,7 @@ def selftest(path):
     out = lines.append
     rc = 1
     tmp = tempfile.mkdtemp(prefix="kes-selftest-")
-    os.environ["KIDS_EXAM_DATA"] = tmp          # never the user's real data
+    os.environ["FUN_LEARN_DATA"] = os.environ["KIDS_EXAM_DATA"] = tmp          # never the user's real data
     studio = Studio(InstanceLock())
     try:
         out(f"bundle: {'frozen' if appinfo.FROZEN else 'source'}")
@@ -571,8 +576,8 @@ def selftest(path):
 
 
 def main():
-    _prepare_data()
     if OPTS["selftest"]:
+        _prepare_data()
         return selftest(OPTS["selftest"])
     lock = InstanceLock()
     if not lock.acquire(wait_s=15 if OPTS["updated"] else 0):
@@ -581,11 +586,13 @@ def main():
             from tkinter import messagebox
             r = tk.Tk()
             r.withdraw()
-            messagebox.showinfo(APP_NAME, "Kids Exam Studio is already open (look for its window).")
+            messagebox.showinfo(APP_NAME, "Fun Learn Studio is already open (look for its window).")
             r.destroy()
         except Exception:
             pass
         return 0
+    appinfo.migrate_data()   # only now: no other copy is running (old KidsExamStudio folder → FunLearnStudio)
+    _prepare_data()
     if OPTS["updated"]:
         import updater
         threading.Thread(target=updater.cleanup_old, args=(OPTS["updated"],), daemon=True).start()

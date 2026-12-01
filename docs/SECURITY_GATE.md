@@ -2,7 +2,7 @@
 
 Every release passes three checks before anything is published. **Any HIGH finding stops the release.**
 
-1. **kids-exam's own scanner** (`security/scan.py` in the source repo). It runs with fresh advisory data and covers the whole source repo, including docs, scripts and git hygiene.
+1. **fun-learn's own scanner** (`security/scan.py` in the source repo). It runs with fresh advisory data and covers the whole source repo, including docs, scripts and git hygiene.
 2. **`build/release_gate.py`** checks exactly what goes into the app (`build/stage/`) plus the Studio launcher (`studio/`).
 3. **The self-test** of each finished build (`--selftest`). It starts the server, then runs admin setup, student sign-up, the dashboard, exam pages, pictures and integrity, all in a throwaway data folder.
 
@@ -19,7 +19,7 @@ Every release passes three checks before anything is published. **Any HIGH findi
 | `CODE-SSTI`, `XSS-MARKUP` | MEDIUM | `render_template_string`, `Markup()` around formatted text |
 | `WEB-*` | HIGH | CSRF check, CSP and anti-framing headers, host check, HttpOnly + SameSite session cookie, per-install random session key, no hard-coded `SECRET_KEY` |
 | `XSS-CONTENT` | HIGH / MEDIUM | `<script>`, `javascript:`, `<iframe>`/`<object>`/`<embed>` (HIGH), or event handlers and external links (MEDIUM) in question YAML, materials or SVG pictures. These are shown as trusted HTML. |
-| `DEP-*` | HIGH | Bundled modules below the secure minimums in kids-exam's `scripts/requirements.txt`, and (with `--online`) any known vulnerability from pip-audit (PyPI/OSV) |
+| `DEP-*` | HIGH | Bundled modules below the secure minimums in fun-learn's `scripts/requirements.txt`, and (with `--online`) any known vulnerability from pip-audit (PyPI/OSV) |
 | `BAN-*` | HIGH / MEDIUM | Bandit static analysis. HIGH stops the release. |
 
 ## Accepting a finding after review
@@ -28,7 +28,7 @@ If a finding is a false alarm, add a comment on that line, or the line above:
 
     db.execute(f"PRAGMA table_info({table})")  # security-ok: table names come from a constant list
 
-This is the same convention as kids-exam's scanner. The report counts these lines as *accepted after review*.
+This is the same convention as fun-learn's scanner. The report counts these lines as *accepted after review*.
 
 ## What the report contains
 

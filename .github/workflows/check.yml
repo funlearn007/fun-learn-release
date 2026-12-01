@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
+  SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/fun-learn', github.repository_owner) }}
   PYTHON_VERSION: "3.14"
   PYTHONUTF8: "1"               # UTF-8 output on Windows runners too
   PYTHONIOENCODING: "utf-8"
@@ -55,20 +55,20 @@ jobs:
       - name: Test build
         run: |
           python build/make_icon.py
-          pyinstaller --noconfirm build/kids_exam_studio.spec
+          pyinstaller --noconfirm build/fun_learn_studio.spec
 
       - name: Self-test (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "dist\KidsExamStudio.exe" -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
+          $p = Start-Process -FilePath "dist\FunLearnStudio.exe" -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "self-test failed" }
 
       - name: Self-test (macOS)
         if: runner.os == 'macOS'
         run: |
-          "dist/Kids Exam Studio.app/Contents/MacOS/KidsExamStudio" --selftest "$PWD/selftest.txt"; rc=$?
+          "dist/Fun Learn Studio.app/Contents/MacOS/FunLearnStudio" --selftest "$PWD/selftest.txt"; rc=$?
           cat selftest.txt; exit $rc
 
       - uses: actions/upload-artifact@v7
