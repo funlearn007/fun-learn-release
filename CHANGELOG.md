@@ -2,23 +2,38 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
-## 1.1.0 — not released yet
+## 1.1.0 — 2026-12-01
 
-- **Kids Exam Studio is now Fun Learn Studio.** New names for the window, the Mac app (**Fun Learn Studio.app**) and
-  the data folder (`FunLearnStudio`). Nothing is lost: the first start moves the old `KidsExamStudio` folder there and
-  renames the database to `fun_learn.db`. A Mac app updated from an older version gets the new name automatically.
-- The 🌍 World Flag Tour now works in the downloaded app (its map data was missing from the package), including its
-  editable files (facts, national birds / animals, commentary, settings) and the animal photos and calls.
+- **New name: Fun Learn Studio** — the window, the Mac app (**Fun Learn Studio.app**) and the data folder
+  (`FunLearnStudio`). Nothing is lost: the first start moves your existing data there automatically, and a Mac app
+  updated from an older version gets the new name by itself.
+- **🌍 World Flag - Pie Chart Tour** — a new map game in the Flag Challenge: pick the whole world or a continent, a
+  country blinks, Hopper flies there, and you find the pie chart of its flag. Every right answer is a level up and the
+  country gets your 🚩 flag (green at the first try, yellow after a mistake).
+  - Hopper the pilot talks in English and हिंदी (tips, streaks, level-ups) and waits until each sound has finished.
+  - The national bird **or** animal of the country, with a real photo and its real call (3–5 seconds).
+  - A souvenir after each right answer: one famous landmark, food, animal or person of the country.
+  - 4 different celebration sounds and 4 "oops" sounds; fireworks every 5 levels.
+  - 3 tries per country in the world tour, 2 in a continent tour. Countries on two continents (e.g. Russia) are in
+    both continent tours.
+  - How fast: the time per country and the wrong tries — fastest, slowest, average and median — on the end card and
+    on the dashboard.
+  - Facts, commentary, birds / animals and settings are plain text files that can be changed any time.
+- Flag Challenge: "Practice questions by Continents", "Flags questions by pie charts" and "Flags questions by
+  description" (new names).
+- Fix: the top bar of practice and exam pages is back on one line.
+- Downloads now only use the `FunLearn-…` file names. Version 1.0.0 can't update itself to 1.1.0: download it once
+  (your data is kept).
 
 ## 1.0.1 — 2026-11-29
 
-- New download file names: `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip`, `FunLearn-macos-x64.zip`. The same files are also attached under the old `KidsExamStudio-…` names so v1.0.0 can update itself.
+- New download file names: `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip`, `FunLearn-macos-x64.zip`. Copies under the old file names were attached too, so that v1.0.0 could update itself.
 - Fix: logging in no longer shows "Your page expired" at random. An out-of-date login page now refreshes itself, and each copy of the app keeps its own login.
 - User guide: direct download links for Windows and Mac, and the current macOS steps for the first launch (**System Settings → Privacy & Security → Open Anyway**).
 
 ## 1.0.0 — first release
 
-- Kids Exam Studio as one program file for Windows and Mac. Nothing to install.
+- The app as one program file for Windows and Mac. Nothing to install.
 - Learning categories: Beaver Computing Challenge (Grade 5–6) and Flag Challenge, each with Practice and Exams.
 - Studio window with Start app, Stop app, Update app, User guide, Security check and Quit. Everything runs inside the window, with no terminal windows.
 - Update app: downloads the newest release, checks it with SHA-256 and restarts into it. Students and results are kept.

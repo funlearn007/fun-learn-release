@@ -100,7 +100,7 @@ Your data is kept outside the app, so updates and re-downloads don't affect it:
 
 - **Windows:** `%LOCALAPPDATA%\FunLearnStudio`. Paste this into the File Explorer address bar.
 - **Mac:** `~/Library/Application Support/FunLearnStudio`. In Finder, choose **Go → Go to Folder…** and paste it.
-- Used the app when it was called **Kids Exam Studio**? Its folder (`KidsExamStudio`) is moved here automatically the first time the new version starts — all students and results are kept.
+- Used an older version of the app? Its data is moved here automatically the first time the new version starts — all students and results are kept.
 
 Important files:
 

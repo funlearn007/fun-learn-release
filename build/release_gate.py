@@ -35,13 +35,12 @@ for _s in (sys.stdout, sys.stderr):
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STAGE = os.path.join(HERE, "stage")
-# the web app's package: fun_learn (kids_exam in app source from before the rename)
-PKG = "fun_learn" if os.path.isdir(os.path.join(STAGE, "fun_learn")) else "kids_exam"
+PKG = "fun_learn"   # the web app's package
 STUDIO = os.path.join(REPO, "studio")
 
 ALLOWED_EXT = {".py", ".html", ".css", ".js", ".yaml", ".yml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".json",
                ".mp3", ".m4a", ".ogg", ".wav"}   # sounds: World Flag Tour recordings
-ALLOWED_TOP = {"fun_learn", "kids_exam", "content", "USER_GUIDE.md", "default_settings.json", "build_info.json",
+ALLOWED_TOP = {"fun_learn", "content", "USER_GUIDE.md", "default_settings.json", "build_info.json",
                "secure_minimums.json", "manifest.json"}
 FORBIDDEN_NAMES = re.compile(r"(?i)(^|/)(ai[-_]?prompts?|docs|scripts|security|data|\.git|\.github|\.venv|\.idea|"
                              r"tests?|node_modules)(/|$)|\.(db|sqlite3?|pem|key|p12|pfx|log|pid|env|tgz|zip|bak)$|"

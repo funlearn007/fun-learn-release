@@ -49,8 +49,6 @@ def _prepare_data():
         sys.path.insert(0, bundle_dir())      # run from source: import the staged fun_learn package
     os.environ["FUN_LEARN_DATA"] = d
     os.environ["FUN_LEARN_CONTENT"] = os.path.join(bundle_dir(), "content")
-    os.environ["KIDS_EXAM_DATA"] = d          # the same for app source from before the rename (older tags)
-    os.environ["KIDS_EXAM_CONTENT"] = os.environ["FUN_LEARN_CONTENT"]
     # a windowed program has no console: send messages to a log file in the data folder
     log_path = os.path.join(d, "studio.log")
     try:
@@ -130,10 +128,7 @@ class Server:
             return 0
         from werkzeug.serving import make_server
         if self.app is None:
-            try:
-                from fun_learn import create_app
-            except ImportError:                   # app source from before the rename (Kids Exam Studio)
-                from kids_exam import create_app
+            from fun_learn import create_app
             self.app = create_app()
             self.app.debug = False
         want = settings()["port"]
@@ -541,7 +536,7 @@ def selftest(path):
     out = lines.append
     rc = 1
     tmp = tempfile.mkdtemp(prefix="kes-selftest-")
-    os.environ["FUN_LEARN_DATA"] = os.environ["KIDS_EXAM_DATA"] = tmp          # never the user's real data
+    os.environ["FUN_LEARN_DATA"] = tmp          # never the user's real data
     studio = Studio(InstanceLock())
     try:
         out(f"bundle: {'frozen' if appinfo.FROZEN else 'source'}")
@@ -591,7 +586,7 @@ def main():
         except Exception:
             pass
         return 0
-    appinfo.migrate_data()   # only now: no other copy is running (old KidsExamStudio folder → FunLearnStudio)
+    appinfo.migrate_data()   # only now: no other copy is running (an older version's data folder → FunLearnStudio)
     _prepare_data()
     if OPTS["updated"]:
         import updater

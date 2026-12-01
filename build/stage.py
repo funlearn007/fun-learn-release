@@ -27,7 +27,7 @@ REPO = os.path.dirname(HERE)
 STAGE = os.path.join(HERE, "stage")
 
 ALLOW = [  # (glob relative to the source repo, ...) — "**" = any depth
-    "{pkg}/*.py",                 # {pkg} = fun_learn (kids_exam in app source from before the rename)
+    "{pkg}/*.py",                 # {pkg} = fun_learn, the web app
     "{pkg}/templates/**/*.html",
     "{pkg}/static/**/*.css",
     "{pkg}/static/**/*.js",
@@ -106,7 +106,7 @@ def main():
     if not re.fullmatch(r"\d+\.\d+\.\d+", a.version.lstrip("v")):
         sys.exit("✘ Version must look like 1.2.0")
     src = os.path.abspath(a.source)
-    pkg = next((p for p in ("fun_learn", "kids_exam") if os.path.isfile(os.path.join(src, p, "__init__.py"))), None)
+    pkg = "fun_learn" if os.path.isfile(os.path.join(src, "fun_learn", "__init__.py")) else None
     if not pkg:
         sys.exit(f"✘ {src} doesn't look like a fun-learn checkout (no fun_learn/__init__.py).")
     allow = [p.replace("{pkg}", pkg) for p in ALLOW]
