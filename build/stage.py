@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Copy ONLY what the packaged app needs from a kids-exam checkout into build/stage/.
+"""Copy ONLY what the packaged app needs from a fun-learn checkout into build/stage/.
 
-    python build/stage.py --source ../kids-exam --version 1.2.0 [--release-repo OWNER/NAME] [--platform macos-arm64]
+    python build/stage.py --source ../fun-learn --version 1.2.0 [--release-repo OWNER/NAME] [--platform macos-arm64]
 
 Allow-list, not a deny-list: anything not listed below is left out, so new developer files in the
 source repo (prompts, design notes, scripts, data, logs …) can never slip into a release by accident.
 
-    kids_exam/**/*.py, templates/**/*.html, static/**/*.{css,js}   the web app
+    fun_learn/**/*.py, templates/**/*.html, static/**/*.{css,js}   the web app
     content/catalog.yaml, content/<exam>/{exam.yaml, questions/*.yaml, materials/*.html, images/*.{svg,png,jpg,…}}
     USER_GUIDE.md, default_settings.json                         from this release repo
     build_info.json, secure_minimums.json, manifest.json          generated here
@@ -27,14 +27,18 @@ REPO = os.path.dirname(HERE)
 STAGE = os.path.join(HERE, "stage")
 
 ALLOW = [  # (glob relative to the source repo, ...) — "**" = any depth
-    "kids_exam/*.py",
-    "kids_exam/templates/**/*.html",
-    "kids_exam/static/**/*.css",
-    "kids_exam/static/**/*.js",
+    "{pkg}/*.py",                 # {pkg} = fun_learn (kids_exam in app source from before the rename)
+    "{pkg}/templates/**/*.html",
+    "{pkg}/static/**/*.css",
+    "{pkg}/static/**/*.js",
     "content/catalog.yaml",
     "content/*/exam.yaml",
     "content/*/questions/*.yaml",
     "content/*/materials/**/*.html",
+    "content/*/tour.json",              # 🌍 World Flag Tour data (made by the app's build_tour.py)
+    "content/*/sounds/*.mp3",           # optional real animal / bird recordings for the tour
+    "content/*/sounds/*.ogg",
+    "content/*/sounds/*.wav",
     "content/*/images/**/*.svg",
     "content/*/images/**/*.png",
     "content/*/images/**/*.jpg",
@@ -92,7 +96,7 @@ def sha256(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", required=True, help="kids-exam checkout")
+    ap.add_argument("--source", required=True, help="fun-learn checkout")
     ap.add_argument("--version", required=True, help="e.g. 1.2.0")
     ap.add_argument("--release-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     ap.add_argument("--platform", default="")
@@ -100,8 +104,10 @@ def main():
     if not re.fullmatch(r"\d+\.\d+\.\d+", a.version.lstrip("v")):
         sys.exit("✘ Version must look like 1.2.0")
     src = os.path.abspath(a.source)
-    if not os.path.isfile(os.path.join(src, "kids_exam", "__init__.py")):
-        sys.exit(f"✘ {src} doesn't look like a kids-exam checkout (no kids_exam/__init__.py).")
+    pkg = next((p for p in ("fun_learn", "kids_exam") if os.path.isfile(os.path.join(src, p, "__init__.py"))), None)
+    if not pkg:
+        sys.exit(f"✘ {src} doesn't look like a fun-learn checkout (no fun_learn/__init__.py).")
+    allow = [p.replace("{pkg}", pkg) for p in ALLOW]
 
     shutil.rmtree(STAGE, ignore_errors=True)
     os.makedirs(STAGE)
@@ -109,7 +115,7 @@ def main():
     for rel in sorted(tracked_files(src)):
         if any(fnmatch.fnmatch(rel.rsplit("/", 1)[-1], n) for n in NEVER):
             continue
-        if not any(_match(rel, p) for p in ALLOW):
+        if not any(_match(rel, p) for p in allow):
             continue
         dst = os.path.join(STAGE, *rel.split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)

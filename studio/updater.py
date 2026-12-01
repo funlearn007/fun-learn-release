@@ -137,12 +137,12 @@ def install(rel, out, before_swap):
         if not bundle.endswith(".app"):
             raise RuntimeError("Couldn't find the app bundle.")
         if "AppTranslocation" in bundle:
-            raise RuntimeError("macOS is running the app from a temporary copy. Move Kids Exam Studio into your "
+            raise RuntimeError("macOS is running the app from a temporary copy. Move Fun Learn Studio into your "
                                "Applications folder (drag it there), open it from there, then run Update app again.")
         parent = os.path.dirname(bundle)
         if not os.access(parent, os.W_OK):
             raise RuntimeError(f"No permission to replace the app in {parent}.")
-        work = tempfile.mkdtemp(prefix=".kes-update-", dir=parent)
+        work = tempfile.mkdtemp(prefix=".fls-update-", dir=parent)
         try:
             zpath = os.path.join(work, name)
             _download(url, zpath, expected, out)
@@ -154,8 +154,14 @@ def install(rel, out, before_swap):
             before_swap()
             old = os.path.join(parent, f".{APP_ID}.old")      # hidden, no .app suffix: macOS won't list it
             shutil.rmtree(old, ignore_errors=True)
+            target = bundle
+            if os.path.basename(bundle) == "Kids Exam Studio.app":   # the old name: the update brings the new one
+                renamed = os.path.join(parent, os.path.basename(new_app))
+                if not os.path.exists(renamed):
+                    target = renamed
             os.rename(bundle, old)
-            os.rename(new_app, bundle)
+            os.rename(new_app, target)
+            bundle = target
         finally:
             shutil.rmtree(work, ignore_errors=True)
         return ["/usr/bin/open", "-n", bundle, "--args", "--updated", old]

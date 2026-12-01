@@ -4,7 +4,7 @@
 ## Why
 
 ## How tested
-- [ ] `python build/stage.py --source ../kids-exam --version 0.0.1` + `python build/release_gate.py` pass
+- [ ] `python build/stage.py --source ../fun-learn --version 0.0.1` + `python build/release_gate.py` pass
 - [ ] **Check / windows-x64** passed (test build + self-test on Windows)
 - [ ] **Check / macos-arm64** passed (test build + self-test on Mac)
 - [ ] Opened the Studio and tried the changed button(s) on: [ ] Windows  [ ] Mac

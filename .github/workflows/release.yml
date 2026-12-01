@@ -1,7 +1,7 @@
-# Builds and publishes a release of Kids Exam Studio.
+# Builds and publishes a release of Fun Learn Studio.
 #
 # Start it in either way (see docs/RELEASING.md):
-#   • Actions → Release → Run workflow → version 1.2.0 (and the kids-exam branch/tag to build, default main)
+#   • Actions → Release → Run workflow → version 1.2.0 (and the fun-learn branch/tag to build, default main)
 #   • or push a tag:  git tag v1.2.0 && git push origin v1.2.0
 #
 # Steps: security gate (stops everything on a HIGH finding) → build on Windows + macOS → smoke-test every
@@ -17,7 +17,7 @@ on:
         description: "Version to release, e.g. 1.2.0 (must be newer than the latest release)"
         required: true
       source_ref:
-        description: "kids-exam branch, tag or commit to build"
+        description: "fun-learn branch, tag or commit to build"
         required: false
         default: "main"
 
@@ -29,8 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # the app's source repository: repository variable SOURCE_REPO, or <this owner>/kids-exam
-  SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/kids-exam', github.repository_owner) }}
+  # the app's source repository: repository variable SOURCE_REPO, or <this owner>/fun-learn
+  SOURCE_REPO: ${{ vars.SOURCE_REPO || format('{0}/fun-learn', github.repository_owner) }}
   PYTHON_VERSION: "3.14"
   ASSET_PREFIX: FunLearn         # download file names (must match ASSET_PREFIX in studio/appinfo.py)
   LEGACY_PREFIX: KidsExamStudio  # old names, still attached so v1.0.0 copies can update; see docs/RELEASING.md § 4
@@ -87,7 +87,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r source/scripts/requirements.txt -r build/requirements-build.txt
 
-      - name: The app's own security scan (kids-exam security/scan.py)
+      - name: The app's own security scan (fun-learn security/scan.py)
         if: hashFiles('source/security/scan.py') != ''
         working-directory: source
         run: |
@@ -148,20 +148,20 @@ jobs:
       - name: Build
         run: |
           python build/make_icon.py
-          pyinstaller --noconfirm --clean build/kids_exam_studio.spec
+          pyinstaller --noconfirm --clean build/fun_learn_studio.spec
 
       - name: Smoke test (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "dist\KidsExamStudio.exe" -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
+          $p = Start-Process -FilePath "dist\FunLearnStudio.exe" -ArgumentList "--selftest", "$PWD\selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "self-test failed" }
 
       - name: Smoke test (macOS)
         if: runner.os == 'macOS'
         run: |
-          "dist/Kids Exam Studio.app/Contents/MacOS/KidsExamStudio" --selftest "$PWD/selftest.txt"; rc=$?
+          "dist/Fun Learn Studio.app/Contents/MacOS/FunLearnStudio" --selftest "$PWD/selftest.txt"; rc=$?
           cat selftest.txt; exit $rc
 
       - name: Package
@@ -169,10 +169,10 @@ jobs:
         run: |
           mkdir -p out
           if [ "$RUNNER_OS" = "Windows" ]; then
-            cp dist/KidsExamStudio.exe "out/${ASSET_PREFIX}-${{ matrix.platform }}.exe"
-            [ -n "$LEGACY_PREFIX" ] && cp dist/KidsExamStudio.exe "out/${LEGACY_PREFIX}-${{ matrix.platform }}.exe"
+            cp dist/FunLearnStudio.exe "out/${ASSET_PREFIX}-${{ matrix.platform }}.exe"
+            [ -n "$LEGACY_PREFIX" ] && cp dist/FunLearnStudio.exe "out/${LEGACY_PREFIX}-${{ matrix.platform }}.exe"
           else
-            ditto -c -k --keepParent "dist/Kids Exam Studio.app" "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip"
+            ditto -c -k --keepParent "dist/Fun Learn Studio.app" "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip"
             [ -n "$LEGACY_PREFIX" ] && cp "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip" "out/${LEGACY_PREFIX}-${{ matrix.platform }}.zip"
           fi
           true
@@ -221,4 +221,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.gate.outputs.version }}
         run: |
-          gh release create "v$V" release/* --title "Kids Exam Studio v$V" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create "v$V" release/* --title "Fun Learn Studio v$V" --notes-file notes.md --target "$GITHUB_SHA"

@@ -2,6 +2,13 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
+## 1.1.0 — not released yet
+
+- **Kids Exam Studio is now Fun Learn Studio.** New names for the window, the Mac app (**Fun Learn Studio.app**) and
+  the data folder (`FunLearnStudio`). Nothing is lost: the first start moves the old `KidsExamStudio` folder there and
+  renames the database to `fun_learn.db`. A Mac app updated from an older version gets the new name automatically.
+- The 🌍 World Flag Tour now works in the downloaded app (its map data was missing from the package).
+
 ## 1.0.1 — 2026-11-29
 
 - New download file names: `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip`, `FunLearn-macos-x64.zip`. The same files are also attached under the old `KidsExamStudio-…` names so v1.0.0 can update itself.

@@ -46,7 +46,7 @@ def main():
 These links always download the newest version, so they are the ones to share.
 The `KidsExamStudio-…` files are the same apps under their old names, kept only so older copies can update themselves.
 
-**Already have Kids Exam Studio?** Open it and click **3 Update app**. Your students and results are kept.
+**Already have Fun Learn Studio (called Kids Exam Studio before)?** Open it and click **3 Update app**. Your students and results are kept.
 
 **First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
 Mac: unzip, drag the app into **Applications** and open it. If macOS says it *could not verify* the app, click **Done**,
