@@ -39,7 +39,7 @@ The repository must be **public**. Users then download releases and **Update app
 |---|---|
 | **Ruleset Name** | any name, e.g. `firstrule` |
 | **Enforcement status** | **Active** |
-| **Bypass list** | **Add bypass → Repository admin**. This lets you merge in an emergency. |
+| **Bypass list** | **Add bypass → Repository admin**, then set it to **For pull requests only** (the ⋯ menu next to it). The admin can still merge a PR in an emergency, but **nobody can change `main` directly** — not by `git push`, and not with the website's *Add file* / *Edit* / *Create security policy* buttons. With **Always allow**, those website edits go straight onto `main` without a PR. |
 | **Target branches** | **Add target → Include by pattern → `main`** (or **Include default branch**) |
 | **Branch rules** (tick these) | ☑ **Restrict deletions** |
 | | ☑ **Require a pull request before merging**. Required approvals can stay **0** when you work alone. |
@@ -49,6 +49,9 @@ The repository must be **public**. Users then download releases and **Update app
 Click **Create**. From then on, nothing can be merged into `main` unless the Windows **and** Mac test builds pass.
 
 > The checks only appear in the **Add checks** search after they have run once. Open a PR first, or run **Actions → Check → Run workflow**.
+
+> Something already went onto `main` without a PR? Bring it under the rules: make a branch, review or fix the change
+> there, and merge it through a PR (with its `ai-prompts` file if an assistant helped), so the history shows why.
 
 **d) Protect release tags (optional, recommended):** go to **Settings → Rules → Rulesets → New ruleset → New tag ruleset**. Settings: Name `release-tags`, **Active**, bypass **Repository admin**, target **Include by pattern → `v*`**, and tick **Restrict deletions** and **Restrict updates**. This stops anyone from deleting or moving a published version's tag, so the version history stays intact.
 
@@ -79,18 +82,62 @@ The token is stored only in GitHub's encrypted secrets. It is never written into
 
 ---
 
+**e) Private vulnerability reporting:** in **Settings → Code security** (on some accounts **Settings → Advanced Security**),
+turn on **Private vulnerability reporting**. `SECURITY.md` tells people to use it (**Security → Report a vulnerability**),
+so reports never appear in public issues.
+
 ## 2. Make a release
 
 ### 2.1 Before you start
 
 1. All the fun-learn changes you want are **merged into fun-learn `main`**.
-2. Add an entry to **`CHANGELOG.md`** in this repo, using a branch and PR as always:
+2. Add the release notes to **`CHANGELOG.md`** in this repo, on a branch and merged through a PR, **before** you start
+   the release (2.2). The release page takes its **What's new** text from `CHANGELOG.md` on `main` at the moment the
+   release runs. If the entry isn't merged yet, the page says *"No changelog entry for this version"*.
 
-       ## 1.2.0 — 2026-12-05
+   The commands are the same in **Terminal (Mac)** and **PowerShell (Windows)**. Run them in this repo's folder.
+
+   **a) Make a branch from the latest `main`.** `git status` must show nothing to commit; if it does, commit or finish
+   that work first.
+
+       git status
+       git switch main
+       git pull
+       git switch -c release-1.4.0
+
+   **b) Add the new version at the top of `CHANGELOG.md`** (newest first). Use exactly this heading form — `## `,
+   the version, ` — `, the date:
+
+       ## 1.4.0 — 2026-12-05
+
        - Flag Challenge: 40 new "flag by description" questions
        - Fix: read-aloud voice choice is remembered
 
-   This text appears on the release page under **What's new**.
+   If an AI assistant helped, also save its prompts in `ai-prompts/NN_<branch>_AI_Prompts.md` (see section 7).
+
+   **c) Commit with a description and push the branch.** The commit message says what changed, why, and how it was
+   checked:
+
+       git add CHANGELOG.md
+       git commit -m "Release notes for 1.4.0" -m "What: CHANGELOG entry for 1.4.0. Why: the release page shows it as What's new. How tested: read it on the PR's Files changed tab."
+       git push -u origin release-1.4.0
+
+   **d) Open the pull request.** On the website click **Compare & pull request** (or **Pull requests → New pull
+   request**, base `main`), write what changed, why and how it was tested, and click **Create pull request**. Or:
+
+       gh pr create --base main --title "Release notes for 1.4.0" --body "What: CHANGELOG entry for 1.4.0. Why: release page notes. How tested: checked the text."
+
+   **e) Merge it when the checks pass.** Wait until **windows-x64** and **macos-arm64** are green on the PR, then click
+   **Merge pull request → Confirm merge** (and **Delete branch**). Or:
+
+       gh pr merge --merge --delete-branch
+
+   **f) Update your copy of `main`:**
+
+       git switch main
+       git pull
+
+   Now start the release (2.2). The version you type there must be the one in the new heading.
 
 ### 2.2 Start the release
 
@@ -191,6 +238,12 @@ A local test copy says **"not built by the release workflow"** when you click **
 - **History:** every release stays on the Releases page with its files, its source commit and its security report. `CHANGELOG.md` keeps the readable list. Tags `vX.Y.Z` mark the exact commit of this repo used for each release.
 - **Which fun-learn code is in a release?** The release page says *Built from app source commit `abc123…`*. You can also open the app's **Security check**.
 - **Download file names:** `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip` and `FunLearn-macos-x64.zip` (prefix `ASSET_PREFIX` in `studio/appinfo.py` and `release.yml`, which must match). From 1.2.0 no copies under older file names are attached (`LEGACY_PREFIX` is empty), so version 1.0.0 must be downloaded once by hand. The data folder is `FunLearnStudio`; an older version's folder (`LEGACY_ID` in `studio/appinfo.py`) is moved there on first start — never rename it again without the same kind of move.
+- **GitHub account renamed:** the release workflow takes the account name from GitHub at build time
+  (`GITHUB_REPOSITORY`), so a new release simply uses the new name. Apps **built before the rename** check that downloads
+  come from the old address, so they can't update themselves to a release built after it: users download that release
+  once by hand (data is kept). This happened at 1.4.0 (1.3.1 and older). From 1.4.0 on, **Update app** also accepts the
+  same repository under a new owner when GitHub's API reports it (`studio/updater.py`), so a future rename doesn't break
+  updates. Renaming the **repository** itself (not the account) would still break them.
 - **User data and upgrades:** the database lives outside the app, in the data folder (see USER_GUIDE § 8). fun-learn adds new columns automatically (`MIGRATIONS` in `db.py`), so an update keeps all results. Never remove or rename database columns in fun-learn without a migration.
 
 ---
@@ -204,6 +257,8 @@ A local test copy says **"not built by the release workflow"** when you click **
 | **Only one system built** | Nothing was published. Releases are always for Windows **and** Mac. Fix the failing build (its log shows `selftest.txt`) and run the release again. |
 | **Intel Mac runner unavailable** | GitHub retires old runners now and then. Remove the `macos-15-intel` line in `release.yml` (through a PR), and tell Intel Mac users to stay on their last version. |
 | **A published release is broken** | Publish a fixed **newer** version (for example 1.2.1). Users then get it through **Update app**. Don't reuse a version number. If needed, edit the bad release on GitHub, tick **Set as a pre-release** and add a warning. **Update app** ignores pre-releases, so users won't be offered it. Avoid deleting releases: that breaks the history. |
+| **The release page says "No changelog entry for this version"** | The `CHANGELOG.md` entry wasn't on `main` when the release ran (2.1 step 2). Merge it through a PR, then on GitHub open the release → **✏️ Edit** → replace that line with the entry's text → **Update release**. The files don't change. |
+| **The GitHub account was renamed** | 1) In each local repo: `git remote set-url origin github-work:<new-name>/<repo>.git` (same on Mac and Windows). 2) In your git identity file (`~/.gitconfig-work`; Windows: `%USERPROFILE%\.gitconfig-work`), change the old name in `name` and in the `…+<old-name>@users.noreply.github.com` email. 3) `gh auth refresh` (or `gh auth login` again). 4) If the `SOURCE_REPO` variable (1.4) is set, change it. 5) Publish a new release and tell users of older versions to download it once (section 4). Old release pages keep their old links; GitHub redirects them as long as nobody takes the old name. |
 | **Token expired** (private fun-learn) | The **Check out the app source** step fails. Make a new token (1.3) and update the `SOURCE_REPO_TOKEN` secret. |
 | **Users see "Windows protected your PC", or on Mac "Apple could not verify … is free of malware"** | This is normal for apps that aren't signed and notarized. Windows: **More info → Run anyway**. Mac (macOS 15 and newer no longer allows right-click → Open): **Done**, then **System Settings → Privacy & Security → Open Anyway**. USER_GUIDE § 1 has the steps. To remove the warnings, see section 6. |
 

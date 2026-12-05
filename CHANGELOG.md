@@ -2,6 +2,25 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
+## 1.4.0 — 2026-12-05
+
+- **New release address:** the GitHub account behind the Releases page was renamed. The download links, **Update app**
+  and **Security check** use the new address.
+- **Version 1.3.1 or older?** Those versions can't update themselves to 1.4.0, because they only accept downloads from
+  the old address. **Download 1.4.0 once** from the links below and open it — your students and results are kept (they
+  live in the data folder, not in the app). From 1.4.0 on, **Update app** works again, and it keeps working if the
+  account is ever renamed again.
+- The app itself is the same as 1.3.1 (Maths Olympiad, Maths Quest with its progress page, Flag Challenge, Beaver).
+- `SECURITY.md`: how to report a security problem privately.
+
+## 1.3.1 — 2026-12-05
+
+- **📈 Maths Quest progress** — a new page (also on the dashboard and for the admin, per student) that shows which
+  practice sets to work on, based on the quest's wrong tries, games lost and time taken, with a button that starts the
+  topic practice or the best practice paper; and which villains were easy and which were tough.
+- **📚 Practise next** on the Maths Quest game-over card: the topics to practise, with buttons to start right away.
+- (This entry was added after the release: the 1.3.1 release page went out without its notes.)
+
 ## 1.3.0 — 2026-12-04
 
 - **🧮 Maths Olympiad — a new learning category** for Grades 2 to 8, in **English + हिंदी**, in four levels like the big

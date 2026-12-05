@@ -95,6 +95,10 @@ When a new version is out, the Studio shows **★ Version … is available** whe
 
 Your students, results and settings are **not** touched by updates.
 
+> **Version 1.3.1 or older?** These can't update themselves to 1.4.0 or newer, because the address of the Releases page
+> changed. Download the new version once from the links in section 1 and open it — your students and results are kept,
+> because they live in the data folder (section 8), not in the app. From 1.4.0 on, **Update app** works again.
+
 ## 8. Where your data is kept
 
 Your data is kept outside the app, so updates and re-downloads don't affect it:

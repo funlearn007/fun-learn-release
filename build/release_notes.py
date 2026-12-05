@@ -46,7 +46,8 @@ def main():
 These links always download the newest version, so they are the ones to share.
 
 **Already have Fun Learn Studio?** Open it and click **3 Update app**. Your students and results are kept.
-(Version 1.0.0 can't update itself to this version: download it once from the links above — your data is kept.)
+(Version **1.3.1 or older** can't update itself to this version, because the release address changed: download it once
+from the links above — your students and results are kept. From 1.4.0 on, **Update app** works again.)
 
 **First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
 Mac: unzip, drag the app into **Applications** and open it. If macOS says it *could not verify* the app, click **Done**,

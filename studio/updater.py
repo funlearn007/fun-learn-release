@@ -1,11 +1,12 @@
 """Update app: find the newest release on GitHub, download it, check its SHA-256, swap it in, restart.
 
-* Only the public GitHub Releases API and release downloads of this app's own release repository are used.
+* Only the public GitHub Releases API and release downloads of this app's own release repository are used
+  (after a GitHub account rename: the same repository under its new owner, as the API reports it).
 * No account, token or password is needed or sent.
 * Every download is checked against SHA256SUMS.txt from the same release before it is used.
 * The user's data folder is never touched (it lives outside the app).
 """
-import hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 from appinfo import APP_ID, ASSET_PREFIX, FROZEN, OS, build_info, version_tuple
 
@@ -50,15 +51,28 @@ def release(tag=None):
         return json.load(r)
 
 
-def _download_prefix():
-    return f"https://github.com/{_repo()}/releases/download/"
+# a release page address as GitHub's API reports it: https://github.com/<owner>/<repo>/releases/tag/<tag>
+RELEASE_PAGE = re.compile(r"https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{1,100})/releases/tag/[^/?#]+")
+
+
+def _download_prefixes(rel):
+    """Where this app may download from: its own release repository — and, when the GitHub account was renamed, the SAME
+    repository under its new owner name. GitHub's API (reached over https, following GitHub's own redirect for the
+    renamed account) reports the new owner in the release's html_url. The repository name must not change, and every
+    download is still checked against the release's SHA-256 checksums."""
+    repo = _repo()
+    out = [f"https://github.com/{repo}/releases/download/"]
+    m = RELEASE_PAGE.fullmatch(str(rel.get("html_url", "")))
+    if m and m.group(2).lower() == repo.split("/")[1].lower():
+        out.append(f"https://github.com/{m.group(1)}/{m.group(2)}/releases/download/")
+    return tuple(out)
 
 
 def _asset_url(rel, name):
     for a in rel.get("assets", []):
         if a.get("name") == name:
             url = a.get("browser_download_url", "")
-            if not url.startswith(_download_prefix()):
+            if not url.startswith(_download_prefixes(rel)):
                 raise RuntimeError("Unexpected download address — update stopped.")
             return url, int(a.get("size") or 0)
     return None, 0

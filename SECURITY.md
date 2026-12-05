@@ -1,36 +1,37 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-Below versions are supported.
+Only the **newest release** on the [Releases page](../../releases) gets security fixes. **Update app** in the Studio
+installs it (version 1.3.1 or older: download the newest version once — see the user guide, section 7).
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.3.x   | :white_check_mark: |
-| < 1.3.0 | :x:                |
+| Version | Supported |
+|---|---|
+| 1.4.x (newest) | ✅ |
+| 1.3.1 and older | ❌ — download the newest version |
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+**Please don't report security problems in public GitHub issues.**
 
-Instead, please report them using one of the following private methods:
+Report them privately through GitHub instead:
 
-### 1. GitHub Private Vulnerability Reporting (Preferred)
-You can submit a vulnerability report directly through GitHub:
-1. Navigate to the **Security** tab of this repository.
-2. Click **Advisories** in the left sidebar.
-3. Click **Report a vulnerability** to open a private advisory form.
+1. Open the **Security** tab of this repository.
+2. Click **Report a vulnerability** (under *Advisories*).
+3. Fill in the private form. Only the maintainers can see it.
 
-### 2. Email (Alternative)
-If you are unable to use GitHub's reporting tool, please send an email to:
-* **[]** * # Feedback email id creation in progress. To be added soon.
+### What to include
 
-### What to Include
-To help us triage and resolve the issue quickly, please include:
-* A clear description of the vulnerability and its potential impact.
-* Step-by-step instructions to reproduce the issue (proof-of-concept code or screenshots are helpful).
-* The version(s) of the project affected.
+- What the problem is and what someone could do with it.
+- Steps to reproduce it (a screenshot or a small example helps).
+- The version you use: shown in the Studio window, and in **Security check**.
 
-### Response Timeline
-* **Updates:** We will keep you informed as we investigate and work on a fix.
-* **Disclosure:** Please allow us reasonable time to patch the vulnerability before disclosing it publicly.
+### What happens next
+
+- We confirm that we received the report and keep you informed while we work on a fix.
+- The fix comes as a new release; **Update app** installs it.
+- Please give us reasonable time to publish the fix before you tell others about the problem.
+
+Every release passes an automatic security check before it is published (secrets, personal data, default logins,
+SQL injection, unsafe code, web settings, content scripts, known module vulnerabilities); its report is attached to
+the release as `security-report.md`. How it works: [docs/SECURITY_GATE.md](docs/SECURITY_GATE.md).
