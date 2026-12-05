@@ -242,9 +242,15 @@ On an ARM machine (`uname -m` says `aarch64`), use `--platform linux-arm64`. To 
 screen (like the workflow does): `sudo apt install xvfb`, then
 `FUN_LEARN_SELFTEST_TK=1 xvfb-run -a ./dist/FunLearnStudio --selftest selftest.txt`.
 
-The release builds Linux on **Ubuntu 22.04** on purpose: a Linux program only runs on systems with the same or a newer
-C library (glibc) than where it was built. Built on 22.04 (glibc 2.35), it runs on Chromebook Linux (Debian 12 or
-newer), Ubuntu 22.04+ and Debian 12+. A copy you build on a newer system may not run on older ones.
+**Why uv's Python, also in the workflow:** a Linux program only runs on systems whose C library (glibc) is as new as
+the one each of its parts was built for. GitHub's `setup-python` Python is built for the runner's glibc 2.35, so 1.4.0
+didn't start on Chromebooks that still have an older Linux (*version `GLIBC_2.35' not found*). uv's Python
+(python-build-standalone) needs only glibc 2.17 and has Tk built in. The spec also leaves out the build machine's
+`libgcc_s` (every Linux has its own). Check any Linux build with:
+
+    python build/check_glibc.py dist/FunLearnStudio --max 2.28
+
+The workflow runs this and the self-test inside Debian 10 (`debian:buster-slim`, glibc 2.28) on every Linux build.
 
 ### 3.4 Run from source (any system)
 
@@ -285,8 +291,9 @@ A local test copy says **"not built by the release workflow"** when you click **
 | **Build or self-test failed on one platform** | Nothing was published, because publishing only runs when every build passes. The log shows `selftest.txt`. |
 | **Only some systems built** | Nothing was published. Releases are always for Windows, Mac **and** Linux. Fix the failing build (its log shows `selftest.txt`) and run the release again. |
 | **Intel Mac runner unavailable** | GitHub retires old runners now and then. Remove the `macos-15-intel` line in `release.yml` (through a PR), and tell Intel Mac users to stay on their last version. |
-| **Linux ARM runner unavailable** (`ubuntu-22.04-arm`) | GitHub's ARM Linux runners are free only for **public** repositories. If this repo is made private, or GitHub retires the label, remove the `linux-arm64` lines from `release.yml` and `check.yml` (through a PR), and from the ruleset's required checks. ARM Chromebook users then stay on their last version. When `ubuntu-22.04` itself is retired, move both Linux lines to the oldest Ubuntu runner still offered and update the glibc note in § 3.3. |
-| **Linux build: `import tkinter` fails** | The **Tk + virtual display (Linux)** step installs `tcl8.6 libtk8.6 xvfb`. If a newer Python needs another Tk version, change the package names there (both workflows). |
+| **Linux ARM runner unavailable** (`ubuntu-22.04-arm`) | GitHub's ARM Linux runners are free only for **public** repositories. If this repo is made private, or GitHub retires the label, remove the `linux-arm64` lines from `release.yml` and `check.yml` (through a PR), and from the ruleset's required checks. ARM Chromebook users then stay on their last version. When `ubuntu-22.04` itself is retired, move both Linux lines to another Ubuntu runner: the **Runs on older Linux** step shows whether the build still works on older Linux. |
+| **Linux build: "Runs on older Linux" fails** | `build/check_glibc.py` names the packed file that needs a newer glibc. Usually a new module brought its own library: pin that module to a version with `manylinux2014` / `manylinux_2_28` wheels, or leave the library out in the spec like `libgcc_s`. If the Debian 10 self-test fails but the check passes, its log (`selftest-old.txt`) shows why. |
+| **Users: "version `GLIBC_2.xx' not found"** | That Linux is older than the build supports. Chromebook: **Settings → About ChromeOS → Developers → Linux development environment** may offer **Upgrade**; otherwise back up and recreate Linux. Fixed for glibc 2.28+ from 1.4.1. |
 | **A published release is broken** | Publish a fixed **newer** version (for example 1.2.1). Users then get it through **Update app**. Don't reuse a version number. If needed, edit the bad release on GitHub, tick **Set as a pre-release** and add a warning. **Update app** ignores pre-releases, so users won't be offered it. Avoid deleting releases: that breaks the history. |
 | **The release page says "No changelog entry for this version"** | The `CHANGELOG.md` entry wasn't on `main` when the release ran (2.1 step 2). Merge it through a PR, then on GitHub open the release → **✏️ Edit** → replace that line with the entry's text → **Update release**. The files don't change. |
 | **The GitHub account was renamed** | 1) In each local repo: `git remote set-url origin github-work:<new-name>/<repo>.git` (same on Mac and Windows). 2) In your git identity file (`~/.gitconfig-work`; Windows: `%USERPROFILE%\.gitconfig-work`), change the old name in `name` and in the `…+<old-name>@users.noreply.github.com` email. 3) `gh auth refresh` (or `gh auth login` again). 4) If the `SOURCE_REPO` variable (1.4) is set, change it. 5) Publish a new release and tell users of older versions to download it once (section 4). Old release pages keep their old links; GitHub redirects them as long as nobody takes the old name. |

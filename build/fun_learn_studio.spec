@@ -53,6 +53,10 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+if sys.platform.startswith("linux"):
+    # every Linux has its own libgcc_s; the build machine's copy can need a newer C library (glibc) than older
+    # Linux / Chromebooks have, and the app would not start there (build/check_glibc.py checks this)
+    a.binaries = [b for b in a.binaries if not os.path.basename(b[0]).startswith("libgcc_s.so")]
 pyz = PYZ(a.pure)
 
 if sys.platform == "darwin":

@@ -5,7 +5,7 @@ build/icon/
 dist/
 *.spec.bak
 security-report.md
-selftest.txt
+selftest*.txt
 app-modules.txt
 .work/
 

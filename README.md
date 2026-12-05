@@ -35,7 +35,7 @@ Every part of this project works on **Windows, macOS and Linux** (Linux includes
 | | Windows | Mac | Chromebook / Linux |
 |---|---|---|---|
 | Release file | `FunLearn-windows-x64.exe` (one file) | `FunLearn-macos-arm64.zip` / `-macos-x64.zip` (one app) | `FunLearn-linux-x64` / `-linux-arm64` (one file) |
-| Built and self-tested by | `release.yml` on `windows-latest` | `release.yml` on `macos-15` (Apple chip) and `macos-15-intel` | `release.yml` on `ubuntu-22.04` and `ubuntu-22.04-arm` (needs glibc 2.35+: Chromebook Linux, Ubuntu 22.04+, Debian 12+) |
+| Built and self-tested by | `release.yml` on `windows-latest` | `release.yml` on `macos-15` (Apple chip) and `macos-15-intel` | `release.yml` on `ubuntu-22.04` and `ubuntu-22.04-arm` with a portable Python, so it runs on glibc 2.28+ (every Chromebook Linux, Debian 10+, Ubuntu 20.04+); checked by `build/check_glibc.py` and a self-test inside Debian 10 |
 | Checked on every PR by | `check.yml` → **windows-x64** | `check.yml` → **macos-arm64** | `check.yml` → **linux-x64**, **linux-arm64** (self-test also opens a Tk window on a virtual display) |
 | Update app | renames the running `.exe`, swaps in the new one, restarts | swaps the `.app` bundle in its folder, restarts | renames the running file, swaps in the new one, restarts |
 | User data folder | `%LOCALAPPDATA%\FunLearnStudio` | `~/Library/Application Support/FunLearnStudio` | `~/.local/share/FunLearnStudio` |

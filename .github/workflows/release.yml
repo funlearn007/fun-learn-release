@@ -117,8 +117,8 @@ jobs:
           - { os: windows-latest, platform: windows-x64 }
           - { os: macos-15,       platform: macos-arm64 }
           - { os: macos-15-intel, platform: macos-x64 }   # Intel Macs; remove this line if GitHub retires the runner
-          # Linux PCs and Chromebooks (Linux turned on). Built on Ubuntu 22.04 so it also runs on older Linux:
-          # it needs glibc 2.35 or newer (Chromebook Linux = Debian 12 or newer).
+          # Linux PCs and Chromebooks (Linux turned on). Built with a portable Python so it also runs on older Linux
+          # (glibc 2.28+, Debian 10+): checked by the "Runs on older Linux" step.
           - { os: ubuntu-22.04,     platform: linux-x64 }     # Intel / AMD Chromebooks and PCs
           - { os: ubuntu-22.04-arm, platform: linux-arm64 }   # ARM Chromebooks (MediaTek, Snapdragon …); public repos only
     runs-on: ${{ matrix.os }}
@@ -135,14 +135,22 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-python@v6
+        if: runner.os != 'Linux'
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Tk + virtual display (Linux)
+      - name: Python + virtual display (Linux)
         if: runner.os == 'Linux'
         run: |
+          # A portable Python (python-build-standalone, installed by uv): it needs only glibc 2.17 and has Tk built
+          # in, so the app also starts on older Linux and on Chromebooks that still have an old Linux.
+          # (setup-python's Python needs this runner's newer glibc 2.35 — that broke 1.4.0 on older Chromebooks.)
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends tcl8.6 libtk8.6 xvfb
+          sudo apt-get install -y -q --no-install-recommends xvfb
+          python3 -m pip install --user --upgrade uv
+          ~/.local/bin/uv python install "$PYTHON_VERSION"
+          ~/.local/bin/uv venv --seed --python "$PYTHON_VERSION" "$RUNNER_TEMP/py"
+          echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
 
       - name: Install
         run: |
@@ -181,6 +189,16 @@ jobs:
           rc=0
           FUN_LEARN_SELFTEST_TK=1 xvfb-run -a dist/FunLearnStudio --selftest "$PWD/selftest.txt" || rc=$?
           cat selftest.txt; exit $rc
+
+      - name: Runs on older Linux (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          # every packed library must work with glibc 2.28 (Debian 10, the oldest Chromebook Linux) …
+          python build/check_glibc.py dist/FunLearnStudio --max 2.28
+          # … and the app's self-test must pass inside Debian 10
+          rc=0
+          docker run --rm -v "$PWD:/w" -w /w debian:buster-slim dist/FunLearnStudio --selftest /w/selftest-old.txt || rc=$?
+          cat selftest-old.txt; exit $rc
 
       - name: Package
         shell: bash
