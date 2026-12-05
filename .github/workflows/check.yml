@@ -1,4 +1,4 @@
-# Pull-request check: every change to this repo must pass on BOTH Windows and macOS before it is merged.
+# Pull-request check: every change to this repo must pass on Windows, macOS AND Linux before it is merged.
 # On each: stage the app, run the release security gate, build the real app and run its self-test.
 # Nothing is published.
 name: Check
@@ -25,6 +25,8 @@ jobs:
         include:
           - { os: windows-latest, platform: windows-x64 }
           - { os: macos-15,       platform: macos-arm64 }
+          - { os: ubuntu-22.04,     platform: linux-x64 }     # Linux PCs + Intel/AMD Chromebooks
+          - { os: ubuntu-22.04-arm, platform: linux-arm64 }   # ARM Chromebooks
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -40,6 +42,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Tk + virtual display (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends tcl8.6 libtk8.6 xvfb
 
       - name: Install
         run: |
@@ -68,7 +76,15 @@ jobs:
       - name: Self-test (macOS)
         if: runner.os == 'macOS'
         run: |
-          "dist/Fun Learn Studio.app/Contents/MacOS/FunLearnStudio" --selftest "$PWD/selftest.txt"; rc=$?
+          rc=0
+          "dist/Fun Learn Studio.app/Contents/MacOS/FunLearnStudio" --selftest "$PWD/selftest.txt" || rc=$?
+          cat selftest.txt; exit $rc
+
+      - name: Self-test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          rc=0
+          FUN_LEARN_SELFTEST_TK=1 xvfb-run -a dist/FunLearnStudio --selftest "$PWD/selftest.txt" || rc=$?
           cat selftest.txt; exit $rc
 
       - uses: actions/upload-artifact@v7

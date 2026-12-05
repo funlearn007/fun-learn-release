@@ -10,7 +10,11 @@ Each release on the Releases page uses the matching section below as its **What'
   the old address. **Download 1.4.0 once** from the links below and open it — your students and results are kept (they
   live in the data folder, not in the app). From 1.4.0 on, **Update app** works again, and it keeps working if the
   account is ever renamed again.
-- The app itself is the same as 1.3.1 (Maths Olympiad, Maths Quest with its progress page, Flag Challenge, Beaver).
+- **New: Chromebook and Linux.** Two new downloads, `FunLearn-linux-x64` (Intel / AMD) and `FunLearn-linux-arm64`
+  (ARM), for Chromebooks with Linux turned on and for Linux PCs. Start it once from the Terminal; after that it is in
+  the launcher (Chromebook: **Linux apps**). It opens in Chrome, and **Update app** and **Security check** work as on
+  Windows and Mac. USER_GUIDE § 1 has the steps.
+- The learning content is the same as 1.3.1 (Maths Olympiad, Maths Quest with its progress page, Flag Challenge, Beaver).
 - `SECURITY.md`: how to report a security problem privately.
 
 ## 1.3.1 — 2026-12-05

@@ -4,7 +4,7 @@
 #   • Actions → Release → Run workflow → version 1.2.0 (and the fun-learn branch/tag to build, default main)
 #   • or push a tag:  git tag v1.2.0 && git push origin v1.2.0
 #
-# Steps: security gate (stops everything on a HIGH finding) → build on Windows + macOS → smoke-test every
+# Steps: security gate (stops everything on a HIGH finding) → build on Windows + macOS + Linux → smoke-test every
 # build → publish one GitHub release with the apps, SHA256SUMS.txt and the security report.
 name: Release
 
@@ -117,6 +117,10 @@ jobs:
           - { os: windows-latest, platform: windows-x64 }
           - { os: macos-15,       platform: macos-arm64 }
           - { os: macos-15-intel, platform: macos-x64 }   # Intel Macs; remove this line if GitHub retires the runner
+          # Linux PCs and Chromebooks (Linux turned on). Built on Ubuntu 22.04 so it also runs on older Linux:
+          # it needs glibc 2.35 or newer (Chromebook Linux = Debian 12 or newer).
+          - { os: ubuntu-22.04,     platform: linux-x64 }     # Intel / AMD Chromebooks and PCs
+          - { os: ubuntu-22.04-arm, platform: linux-arm64 }   # ARM Chromebooks (MediaTek, Snapdragon …); public repos only
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -133,6 +137,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Tk + virtual display (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends tcl8.6 libtk8.6 xvfb
 
       - name: Install
         run: |
@@ -161,7 +171,15 @@ jobs:
       - name: Smoke test (macOS)
         if: runner.os == 'macOS'
         run: |
-          "dist/Fun Learn Studio.app/Contents/MacOS/FunLearnStudio" --selftest "$PWD/selftest.txt"; rc=$?
+          rc=0
+          "dist/Fun Learn Studio.app/Contents/MacOS/FunLearnStudio" --selftest "$PWD/selftest.txt" || rc=$?
+          cat selftest.txt; exit $rc
+
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          rc=0
+          FUN_LEARN_SELFTEST_TK=1 xvfb-run -a dist/FunLearnStudio --selftest "$PWD/selftest.txt" || rc=$?
           cat selftest.txt; exit $rc
 
       - name: Package
@@ -171,6 +189,9 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp dist/FunLearnStudio.exe "out/${ASSET_PREFIX}-${{ matrix.platform }}.exe"
             [ -n "$LEGACY_PREFIX" ] && cp dist/FunLearnStudio.exe "out/${LEGACY_PREFIX}-${{ matrix.platform }}.exe"
+          elif [ "$RUNNER_OS" = "Linux" ]; then
+            cp dist/FunLearnStudio "out/${ASSET_PREFIX}-${{ matrix.platform }}"
+            chmod 755 "out/${ASSET_PREFIX}-${{ matrix.platform }}"
           else
             ditto -c -k --keepParent "dist/Fun Learn Studio.app" "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip"
             [ -n "$LEGACY_PREFIX" ] && cp "out/${ASSET_PREFIX}-${{ matrix.platform }}.zip" "out/${LEGACY_PREFIX}-${{ matrix.platform }}.zip"

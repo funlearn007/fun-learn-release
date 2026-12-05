@@ -339,6 +339,16 @@ MENU = [("1", "▶  Start app", "start"), ("2", "■  Stop app", "stop"), ("3", 
         ("4", "📖  User guide", "guide"), ("5", "🛡  Security check", "security"), ("0", "✕  Quit", "quit")]
 
 
+def _label(text):
+    """Linux (and Chromebooks): Tk there often has no font with these symbols (📖 🛡 🦫 ▶ ⟳ … become empty
+    boxes), so button and title labels are shown as plain words. Windows and macOS show them unchanged."""
+    if OS != "Linux":
+        return text
+    import unicodedata
+    out = "".join(ch for ch in text if ord(ch) < 0x2000 or not (unicodedata.category(ch).startswith("S") or ord(ch) >= 0xFE00))
+    return re.sub(r"(\S)\s{3,}", r"\1   ", out).strip()
+
+
 def run_window(studio):
     import tkinter as tk
     from tkinter import font as tkfont, messagebox
@@ -357,7 +367,7 @@ def run_window(studio):
 
     top = tk.Frame(root, padx=16, pady=12)
     top.pack(fill="x")
-    tk.Label(top, text="🦫  Fun Learn Studio", font=tkfont.Font(size=20, weight="bold")).pack(side="left")
+    tk.Label(top, text=_label("🦫  Fun Learn Studio"), font=tkfont.Font(size=20, weight="bold")).pack(side="left")
     status = tk.Label(top, text="○ Stopped", font=mid, fg="#8a8a8a", cursor="hand2")
     status.pack(side="right")
 
@@ -453,7 +463,7 @@ def run_window(studio):
         root.after(100, poll)
 
     for i, (key, label, action) in enumerate(MENU):
-        b = tk.Button(grid, text=f"{key}   {label}", font=big, height=2, anchor="w", padx=14,
+        b = tk.Button(grid, text=_label(f"{key}   {label}"), font=big, height=2, anchor="w", padx=14,
                       command=lambda a=action, l=label: run(a, l))
         b.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=6)
         buttons[action] = b
@@ -530,6 +540,85 @@ def _walkthrough(url, out):
     return rc
 
 
+# ===================================================================== Linux / Chromebook
+DESKTOP_ID = "funlearnstudio"
+
+
+def _desktop_quote(path):
+    """Quote a path for the Exec line of a .desktop file. Paths with characters that need escaping there
+    (\\ " ` $ % or a line break) get None: no launcher entry rather than a wrong one."""
+    if re.search(r'[\\"`$%\n\r]', path):
+        return None
+    return '"' + path + '"'
+
+
+def linux_launcher():
+    """Linux (and Chromebook Linux): add Fun Learn Studio to the app launcher, so after the first start from the
+    Terminal it opens with a click like any other app. Points at wherever this program file is now; rewritten
+    only when that changes. Never needed on Windows or macOS."""
+    if OS != "Linux" or not appinfo.FROZEN:
+        return
+    exe = os.path.abspath(sys.executable)
+    if _desktop_quote(exe) is None:
+        print("launcher entry not written: unusual characters in the app's path")
+        return
+    share = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    apps = os.path.join(share, "applications")
+    icons = os.path.join(share, "icons", "hicolor", "256x256", "apps")
+    entry = "\n".join([
+        "[Desktop Entry]",
+        "Type=Application",
+        f"Name={APP_NAME}",
+        "Comment=Practice and exams for children",
+        f"Exec={_desktop_quote(exe)}",
+        f"Icon={DESKTOP_ID}",
+        "Terminal=false",
+        "Categories=Education;",
+        "StartupNotify=true",
+        ""])
+    try:
+        src = os.path.join(bundle_dir(), "icon.png")
+        dst = os.path.join(icons, f"{DESKTOP_ID}.png")
+        if os.path.isfile(src) and not os.path.isfile(dst):
+            os.makedirs(icons, exist_ok=True)
+            import shutil
+            shutil.copyfile(src, dst)
+        path = os.path.join(apps, f"{DESKTOP_ID}.desktop")
+        try:
+            with open(path, encoding="utf-8") as f:
+                if f.read() == entry:
+                    return
+        except OSError:
+            pass
+        os.makedirs(apps, exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(entry)
+        os.replace(tmp, path)
+        print(f"launcher entry written: {path}")
+    except OSError as e:
+        print(f"launcher entry not written: {e}")
+
+
+def _tk_check(out):
+    """The window toolkit (Tk) is inside the app: load it. With FUN_LEARN_SELFTEST_TK=1 (CI, under a virtual
+    display) also open and close a hidden window, which proves the bundled graphics libraries work."""
+    try:
+        import tkinter as tk
+        out(f"tk: {tk.TkVersion}")
+        if os.environ.get("FUN_LEARN_SELFTEST_TK") == "1":
+            r = tk.Tk()
+            r.withdraw()
+            r.update()
+            r.destroy()
+            out("✔ Tk window opened and closed")
+        return 0
+    except Exception:
+        out("✘ Tk check failed")
+        out(traceback.format_exc())
+        return 1
+
+
 def selftest(path):
     import shutil, tempfile
     lines = []
@@ -551,6 +640,7 @@ def selftest(path):
             out("✘ 404 page check failed")
             rc = 1
         rc |= _walkthrough(url, out)
+        rc |= _tk_check(out)
         import selfcheck
         r_int, _ = selfcheck.integrity(out)
         r_mod, _ = selfcheck.modules(out)
@@ -588,6 +678,7 @@ def main():
         return 0
     appinfo.migrate_data()   # only now: no other copy is running (an older version's data folder → FunLearnStudio)
     _prepare_data()
+    linux_launcher()
     if OPTS["updated"]:
         import updater
         threading.Thread(target=updater.cleanup_old, args=(OPTS["updated"],), daemon=True).start()
