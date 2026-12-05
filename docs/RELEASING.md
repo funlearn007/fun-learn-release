@@ -2,11 +2,11 @@
 
 Everything needed to set up this repository and publish versions of the app.
 
-**Every release is for both Windows and Mac.** The workflow builds, tests and publishes both together. If either one fails, nothing is published. Every change to this repo is checked on both before it can be merged.
+**Every release is for Windows, Mac and Linux** (the Linux files are also the Chromebook app). The workflow builds, tests and publishes them all together. If any one fails, nothing is published. Every change to this repo is checked on all of them before it can be merged.
 
 - [1. One-time setup](#1-one-time-setup)
 - [2. Make a release](#2-make-a-release)
-- [3. Test a build on your computer before releasing](#3-test-a-build-on-your-computer-before-releasing) (Mac or Windows)
+- [3. Test a build on your computer before releasing](#3-test-a-build-on-your-computer-before-releasing) (Mac, Windows, Linux or Chromebook)
 - [4. Versions and history](#4-versions-and-history)
 - [5. If something goes wrong](#5-if-something-goes-wrong)
 - [6. Optional: code signing](#6-optional-code-signing-fewer-warnings-for-users)
@@ -43,10 +43,12 @@ The repository must be **public**. Users then download releases and **Update app
 | **Target branches** | **Add target → Include by pattern → `main`** (or **Include default branch**) |
 | **Branch rules** (tick these) | ☑ **Restrict deletions** |
 | | ☑ **Require a pull request before merging**. Required approvals can stay **0** when you work alone. |
-| | ☑ **Require status checks to pass**, then **Add checks**: type `windows-x64` and pick **windows-x64 (GitHub Actions)**, then type `macos-arm64` and pick **macos-arm64 (GitHub Actions)** |
+| | ☑ **Require status checks to pass**, then **Add checks**: type `windows-x64` and pick **windows-x64 (GitHub Actions)**, then `macos-arm64` → **macos-arm64 (GitHub Actions)**, `linux-x64` → **linux-x64 (GitHub Actions)** and `linux-arm64` → **linux-arm64 (GitHub Actions)**. (A check only shows up in this list after it has run once, so add the two Linux checks after the first PR that has them.) |
 | | ☑ **Block force pushes** |
 
-Click **Create**. From then on, nothing can be merged into `main` unless the Windows **and** Mac test builds pass.
+Click **Create**. From then on, nothing can be merged into `main` unless the Windows, Mac **and** Linux test builds pass.
+
+*Already have the ruleset from before Linux was added?* Open **Settings → Rules → Rulesets →** your ruleset → **Require status checks to pass → Add checks**, add `linux-x64` and `linux-arm64`, and click **Save changes**.
 
 > The checks only appear in the **Add checks** search after they have run once. Open a PR first, or run **Actions → Check → Run workflow**.
 
@@ -127,7 +129,7 @@ so reports never appear in public issues.
 
        gh pr create --base main --title "Release notes for 1.4.0" --body "What: CHANGELOG entry for 1.4.0. Why: release page notes. How tested: checked the text."
 
-   **e) Merge it when the checks pass.** Wait until **windows-x64** and **macos-arm64** are green on the PR, then click
+   **e) Merge it when the checks pass.** Wait until **windows-x64**, **macos-arm64**, **linux-x64** and **linux-arm64** are green on the PR, then click
    **Merge pull request → Confirm merge** (and **Delete branch**). Or:
 
        gh pr merge --merge --delete-branch
@@ -162,8 +164,8 @@ so reports never appear in public issues.
 | fun-learn's own scanner (`security/scan.py`) | Security gate | it reports any HIGH finding |
 | `build/stage.py` (allow-list copy) | Security gate | the source isn't a fun-learn checkout |
 | `build/release_gate.py --online` | Security gate | any HIGH finding (see [SECURITY_GATE.md](SECURITY_GATE.md)) |
-| PyInstaller build on Windows, Mac (Apple chip), Mac (Intel) | Build | the build fails, or Tk is missing |
-| Self-test of every build | Build | the server doesn't start, or admin setup, sign-up, pages, pictures or integrity fail |
+| PyInstaller build on Windows, Mac (Apple chip), Mac (Intel), Linux x64, Linux ARM | Build | the build fails, or Tk is missing |
+| Self-test of every build | Build | the server doesn't start, or admin setup, sign-up, pages, pictures, Tk or integrity fail (Linux also opens a Tk window on a virtual display) |
 | GitHub Release `v1.2.0` | Publish | — |
 
 The finished release has:
@@ -171,20 +173,21 @@ The finished release has:
 - `FunLearn-windows-x64.exe`
 - `FunLearn-macos-arm64.zip`
 - `FunLearn-macos-x64.zip`
+- `FunLearn-linux-x64` and `FunLearn-linux-arm64` (Chromebooks and Linux PCs; one file each, no extension)
 - `SHA256SUMS.txt`: checksums of the apps, plus each build's file manifest. **Update app** and **Security check** use it.
 - `security-report.md`: the gate's report. It contains rule names and file lines only, never secret values.
 
 ### 2.4 After the release
 
-- Try it on **both** systems. Download the Windows `.exe` on a Windows PC and the Mac `.zip` on a Mac. On each: **Start app**, log in, then **Security check**. **Official copy** should say it matches.
-- When you can, check **Update app** on both too. Keep an older version on each computer, release a newer one, then click **Update app**.
+- Try it on **every** system you have. Download the Windows `.exe` on a Windows PC, the Mac `.zip` on a Mac and the Linux file on a Chromebook (USER_GUIDE § 1 *Chromebook*). On each: **Start app**, log in, then **Security check**. **Official copy** should say it matches.
+- When you can, check **Update app** on each too. Keep an older version on each computer, release a newer one, then click **Update app**.
 - Users with an older version see **★ Version 1.2.0 is available** the next time they open the Studio.
 
 ---
 
 ## 3. Test a build on your computer before releasing
 
-Optional, but quick. Each computer can only build its own kind of app: a Mac builds the Mac app, Windows builds the `.exe`. The release workflow always builds both. Run the commands in this repo's folder. They use their own `.venv-build` folder and change nothing in fun-learn.
+Optional, but quick. Each computer can only build its own kind of app: a Mac builds the Mac app, Windows builds the `.exe`, Linux (or a Chromebook's Linux) builds the Linux file for its own chip. The release workflow always builds all of them. Run the commands in this repo's folder. They use their own `.venv-build` folder and change nothing in fun-learn.
 
 ### 3.1 On a Mac
 
@@ -217,7 +220,33 @@ Install Python 3.14 from python.org first (tick *Add python.exe to PATH*). Then 
 
 `--selftest` writes its result to `selftest.txt`, because the Windows app has no console window.
 
-### 3.3 Run from source (either system)
+### 3.3 On Linux or a Chromebook
+
+Needs Python 3.14 with Tk. On Ubuntu / Debian (and a Chromebook's Linux) the simplest way is
+[uv](https://docs.astral.sh/uv/), which brings its own Python with Tk:
+
+    curl -LsSf https://astral.sh/uv/install.sh | sh      # installs uv into ~/.local/bin
+    ~/.local/bin/uv python install 3.14
+    ~/.local/bin/uv venv --python 3.14 .venv-build
+    source .venv-build/bin/activate
+    ~/.local/bin/uv pip install -r ../fun-learn/scripts/requirements.txt -r build/requirements-build.txt
+
+    python build/stage.py --source ../fun-learn --version 0.0.1 --platform linux-x64
+    python build/release_gate.py --online --report security-report.md
+    python build/make_icon.py
+    pyinstaller --noconfirm build/fun_learn_studio.spec
+    ./dist/FunLearnStudio --selftest selftest.txt; cat selftest.txt
+    ./dist/FunLearnStudio
+
+On an ARM machine (`uname -m` says `aarch64`), use `--platform linux-arm64`. To also test the window toolkit without a
+screen (like the workflow does): `sudo apt install xvfb`, then
+`FUN_LEARN_SELFTEST_TK=1 xvfb-run -a ./dist/FunLearnStudio --selftest selftest.txt`.
+
+The release builds Linux on **Ubuntu 22.04** on purpose: a Linux program only runs on systems with the same or a newer
+C library (glibc) than where it was built. Built on 22.04 (glibc 2.35), it runs on Chromebook Linux (Debian 12 or
+newer), Ubuntu 22.04+ and Debian 12+. A copy you build on a newer system may not run on older ones.
+
+### 3.4 Run from source (any system)
 
 To run the Studio straight from source without building:
 
@@ -237,7 +266,7 @@ A local test copy says **"not built by the release workflow"** when you click **
   - **MAJOR** (**2**.0.0): big changes, for example to the database.
 - **History:** every release stays on the Releases page with its files, its source commit and its security report. `CHANGELOG.md` keeps the readable list. Tags `vX.Y.Z` mark the exact commit of this repo used for each release.
 - **Which fun-learn code is in a release?** The release page says *Built from app source commit `abc123…`*. You can also open the app's **Security check**.
-- **Download file names:** `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip` and `FunLearn-macos-x64.zip` (prefix `ASSET_PREFIX` in `studio/appinfo.py` and `release.yml`, which must match). From 1.2.0 no copies under older file names are attached (`LEGACY_PREFIX` is empty), so version 1.0.0 must be downloaded once by hand. The data folder is `FunLearnStudio`; an older version's folder (`LEGACY_ID` in `studio/appinfo.py`) is moved there on first start — never rename it again without the same kind of move.
+- **Download file names:** `FunLearn-windows-x64.exe`, `FunLearn-macos-arm64.zip`, `FunLearn-macos-x64.zip`, `FunLearn-linux-x64` and `FunLearn-linux-arm64` (prefix `ASSET_PREFIX` in `studio/appinfo.py` and `release.yml`, which must match). From 1.2.0 no copies under older file names are attached (`LEGACY_PREFIX` is empty), so version 1.0.0 must be downloaded once by hand. The data folder is `FunLearnStudio`; an older version's folder (`LEGACY_ID` in `studio/appinfo.py`) is moved there on first start — never rename it again without the same kind of move.
 - **GitHub account renamed:** the release workflow takes the account name from GitHub at build time
   (`GITHUB_REPOSITORY`), so a new release simply uses the new name. Apps **built before the rename** check that downloads
   come from the old address, so they can't update themselves to a release built after it: users download that release
@@ -254,8 +283,10 @@ A local test copy says **"not built by the release workflow"** when you click **
 |---|---|
 | **Gate failed** | Open the run, then **Security gate**, then read the failing step's log. The `security-report` artifact lists each finding. Fix it in fun-learn (branch → PR → merge), then run the release again with the same version. Nothing was published. |
 | **Build or self-test failed on one platform** | Nothing was published, because publishing only runs when every build passes. The log shows `selftest.txt`. |
-| **Only one system built** | Nothing was published. Releases are always for Windows **and** Mac. Fix the failing build (its log shows `selftest.txt`) and run the release again. |
+| **Only some systems built** | Nothing was published. Releases are always for Windows, Mac **and** Linux. Fix the failing build (its log shows `selftest.txt`) and run the release again. |
 | **Intel Mac runner unavailable** | GitHub retires old runners now and then. Remove the `macos-15-intel` line in `release.yml` (through a PR), and tell Intel Mac users to stay on their last version. |
+| **Linux ARM runner unavailable** (`ubuntu-22.04-arm`) | GitHub's ARM Linux runners are free only for **public** repositories. If this repo is made private, or GitHub retires the label, remove the `linux-arm64` lines from `release.yml` and `check.yml` (through a PR), and from the ruleset's required checks. ARM Chromebook users then stay on their last version. When `ubuntu-22.04` itself is retired, move both Linux lines to the oldest Ubuntu runner still offered and update the glibc note in § 3.3. |
+| **Linux build: `import tkinter` fails** | The **Tk + virtual display (Linux)** step installs `tcl8.6 libtk8.6 xvfb`. If a newer Python needs another Tk version, change the package names there (both workflows). |
 | **A published release is broken** | Publish a fixed **newer** version (for example 1.2.1). Users then get it through **Update app**. Don't reuse a version number. If needed, edit the bad release on GitHub, tick **Set as a pre-release** and add a warning. **Update app** ignores pre-releases, so users won't be offered it. Avoid deleting releases: that breaks the history. |
 | **The release page says "No changelog entry for this version"** | The `CHANGELOG.md` entry wasn't on `main` when the release ran (2.1 step 2). Merge it through a PR, then on GitHub open the release → **✏️ Edit** → replace that line with the entry's text → **Update release**. The files don't change. |
 | **The GitHub account was renamed** | 1) In each local repo: `git remote set-url origin github-work:<new-name>/<repo>.git` (same on Mac and Windows). 2) In your git identity file (`~/.gitconfig-work`; Windows: `%USERPROFILE%\.gitconfig-work`), change the old name in `name` and in the `…+<old-name>@users.noreply.github.com` email. 3) `gh auth refresh` (or `gh auth login` again). 4) If the `SOURCE_REPO` variable (1.4) is set, change it. 5) Publish a new release and tell users of older versions to download it once (section 4). Old release pages keep their old links; GitHub redirects them as long as nobody takes the old name. |
@@ -279,7 +310,7 @@ Updates keep working either way: they are checked with SHA-256 against the relea
 
 Same rules as fun-learn, plus one for this repo:
 
-- **Windows and Mac, always:** design every change for both systems. Any OS-specific code needs both branches, like the updater does. Check the Windows and Mac results of the **Check** workflow, and update USER_GUIDE.md and this file for both.
+- **Windows, Mac and Linux, always:** design every change for all three systems (Linux includes Chromebooks). Any OS-specific code needs a branch for each, like the updater does. Check the Windows, Mac and Linux results of the **Check** workflow, and update USER_GUIDE.md and this file for all three.
 
 - Always work on a branch, never on `main`: `git switch main && git pull && git switch -c <plain-name>`.
 - Every change goes through a PR with a description: what changed, why, how it was tested, and the impact. The **Check** workflow must pass.

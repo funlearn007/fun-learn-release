@@ -1,7 +1,7 @@
 # PyInstaller spec — builds the single program users run.
 #   Windows : dist/FunLearnStudio.exe      (one file, no console window)
 #   macOS   : dist/Fun Learn Studio.app    (one app; zipped by the workflow)
-#   Linux   : dist/FunLearnStudio          (one file, used for the CI smoke test)
+#   Linux   : dist/FunLearnStudio          (one file; released as FunLearn-linux-x64 / -linux-arm64, also for Chromebooks)
 # Run from the repo root:  pyinstaller --noconfirm build/fun_learn_studio.spec
 # Only build/stage/ (made by build/stage.py and checked by build/release_gate.py) and studio/ go in.
 import os, sys
@@ -23,6 +23,9 @@ datas = [
 ]
 for name in ("USER_GUIDE.md", "default_settings.json", "build_info.json", "secure_minimums.json", "manifest.json"):
     datas.append((os.path.join(STAGE, name), "."))
+# Linux: the launcher icon (the app copies it to ~/.local/share/icons on first start)
+if sys.platform.startswith("linux") and os.path.isfile(os.path.join(ICON_DIR, "icon.png")):
+    datas.append((os.path.join(ICON_DIR, "icon.png"), "."))
 # the manifest also lists the app's .py files: ship them as data too, so Security check can verify them
 for fn in os.listdir(os.path.join(STAGE, PKG)):
     if fn.endswith(".py"):

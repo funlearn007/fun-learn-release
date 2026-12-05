@@ -42,6 +42,8 @@ def main():
 | Windows 10 / 11 | {dl("FunLearn-windows-x64.exe")} |
 | Mac with Apple chip (M1, M2, M3 …) | {dl("FunLearn-macos-arm64.zip")} |
 | Mac with Intel chip | {dl("FunLearn-macos-x64.zip")} |
+| Chromebook or Linux PC — Intel / AMD (`uname -m` says `x86_64`) | {dl("FunLearn-linux-x64")} |
+| Chromebook or Linux PC — ARM (`uname -m` says `aarch64`) | {dl("FunLearn-linux-arm64")} |
 
 These links always download the newest version, so they are the ones to share.
 
@@ -52,6 +54,9 @@ from the links above — your students and results are kept. From 1.4.0 on, **Up
 **First time?** Windows: double-click the `.exe` (if Windows warns, click *More info → Run anyway*).
 Mac: unzip, drag the app into **Applications** and open it. If macOS says it *could not verify* the app, click **Done**,
 then **System Settings → Privacy & Security → Open Anyway** (only the first time).
+Chromebook: turn on Linux (**Settings → About ChromeOS → Developers → Linux development environment → Set up**), move the file into
+**Linux files**, then in the **Terminal** app run `chmod +x FunLearn-linux-x64 && ./FunLearn-linux-x64` (use the file
+name you downloaded). After that it is in the launcher under **Linux apps**. Linux PC: the same Terminal line.
 The **User guide** button in the app explains everything else.
 
 ## Checks
