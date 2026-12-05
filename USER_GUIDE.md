@@ -67,8 +67,7 @@ nothing else needs to be set up.
 
 ### Linux PC
 
-The same file works on Linux PCs with a desktop that are from 2022 or newer (for example Ubuntu 22.04 or Debian 12 and
-newer).
+The same file works on Linux PCs with a desktop (for example Ubuntu 20.04 or Debian 10 and newer).
 Use `uname -m` to pick the file as above. Keep the file in a folder of your own (for example your home folder), then in
 a terminal:
 

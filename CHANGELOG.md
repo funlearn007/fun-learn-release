@@ -2,6 +2,14 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
+## 1.4.1 — 2026-12-05
+
+- **Chromebook / Linux fix:** 1.4.0 didn't start on Chromebooks and Linux PCs with an older Linux (error *version
+  `GLIBC_2.35' not found*). The Linux files are now built so they run on every Chromebook Linux and on Linux PCs with
+  Debian 10 / Ubuntu 20.04 or newer. Every Linux build is now also tested inside an old Linux (Debian 10).
+- On Linux the Studio window uses a simpler font. Windows and Mac are unchanged.
+- Chromebook / Linux users of 1.4.0: download 1.4.1 once (1.4.0 doesn't start there). Your students and results are kept.
+
 ## 1.4.0 — 2026-12-05
 
 - **New release address:** the GitHub account behind the Releases page was renamed. The download links, **Update app**
