@@ -2,6 +2,12 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
+## 1.4.2 — 2026-12-05
+
+- **Faster pages:** the Maths Olympiad and Flag Challenge pages open much faster (they were slow on Chromebooks and
+  other slower computers), and so does the page you return to after **Discard**.
+- **Discard** in a practice works with one click; clicking twice no longer shows *Not Found*.
+
 ## 1.4.1 — 2026-12-05
 
 - **Chromebook / Linux fix:** 1.4.0 didn't start on Chromebooks and Linux PCs with an older Linux (error *version
