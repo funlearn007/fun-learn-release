@@ -2,6 +2,27 @@
 
 Each release on the Releases page uses the matching section below as its **What's new** text. Newest first.
 
+## 1.3.0 — 2026-12-04
+
+- **🧮 Maths Olympiad — a new learning category** for Grades 2 to 8, in **English + हिंदी**, in four levels like the big
+  contests (Math Kangaroo, SOF IMO, CEMC Gauss, MOEMS, AMC 8, UKMT): **Level 1** Grades 2–3, **Level 2** Grades 4–5,
+  **Level 3** Grades 6–7, **Level 4** Grade 8. Harder levels give more points per question.
+  - **1120 original questions** in 112 papers of 10: many practice papers and **4 timed exam papers per level**, plus
+    **Practice by topic** (everyday maths, numbers, patterns, shapes, logic, measuring, counting, data).
+  - Every question has a worked solution, a hint for each wrong choice and **🌍 Maths in real life** — lifts, traffic
+    lights, pizza, buses, shopping, recipes, trips … — many with pictures, some animated.
+  - A reading page about the world's maths olympiads and how to solve olympiad problems.
+- **🚀 Maths Quest — a new game** in the Maths Olympiad. Pick a level and run with Hopper along a road of stations
+  through the city, a village, the beach, the mountains and space. The road moves on after every station.
+  - Every station is a building with its own animation and a **new real-life maths puzzle made on the spot**.
+  - A **villain** blocks every station — 👹 Grumbo the Ogre, 🤖 Robo-Rex, 👻 Boo the Ghost, 🐉 Dizzy the Dragon and more.
+    Press **🧩 Solve the puzzle**: a wrong answer and the villain punches, laughs, dances or uses his special attack
+    (🐉 fire, 🤖 laser, 👻 BOO! …); the right answer and Hopper knocks him out — POW! K.O.! — and enters the station.
+  - Villains get bigger and attack more at higher levels. Hopper and the villains talk in English + हिंदी, with
+    cartoon sounds. 3 tries ❤️ per puzzle; your best level is shown on the Maths Olympiad page.
+- **🌍 World Flag - Pie Chart Tour:** lots of new funny commentary from Hopper.
+- User guide: the new category and games.
+
 ## 1.2.0 — 2026-12-01
 
 - **New name: Fun Learn Studio** — the window, the Mac app (**Fun Learn Studio.app**) and the data folder

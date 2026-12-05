@@ -8,6 +8,7 @@ source repo (prompts, design notes, scripts, data, logs …) can never slip into
 
     fun_learn/**/*.py, templates/**/*.html, static/**/*.{css,js}   the web app
     content/catalog.yaml, content/<exam>/{exam.yaml, questions/*.yaml, materials/*.html, images/*.{svg,png,jpg,…}}
+    content/<exam>/tour/*.yaml, content/<exam>/quest/*.yaml, sounds/*.mp3 …          games (World Flag Tour, Maths Quest)
     USER_GUIDE.md, default_settings.json                         from this release repo
     build_info.json, secure_minimums.json, manifest.json          generated here
 
@@ -37,6 +38,7 @@ ALLOW = [  # (glob relative to the source repo, ...) — "**" = any depth
     "content/*/materials/**/*.html",
     "content/*/tour.json",              # 🌍 World Flag Tour data (made by the app's build_tour.py)
     "content/*/tour/*.yaml",            # its editable files: facts, national animals, commentary, settings, credits
+    "content/*/quest/*.yaml",           # 🚀 Maths Quest: settings (levels, tries, villains) and commentary
     "content/*/sounds/*.mp3",           # real animal / bird recordings for the tour (get_animal_media.py)
     "content/*/sounds/*.m4a",
     "content/*/sounds/*.ogg",

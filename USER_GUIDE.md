@@ -66,7 +66,8 @@ This can only be done on the computer that runs the app.
 
 ## 5. Using the app
 
-- The **Dashboard** shows the learning categories (for example Beaver Computing Challenge and Flag Challenge). Each one has **Practice** and **Exams**.
+- The **Dashboard** shows the learning categories: **Beaver Computing Challenge**, **Flag Challenge** and **Maths Olympiad** (Levels 1–4, Grades 2 to 8). Each one has **Practice** and **Exams**.
+- **Games:** the Flag Challenge has the **🌍 World Flag - Pie Chart Tour** and the Maths Olympiad has the **🚀 Maths Quest** (run along a road of stations and beat a villain at each one by solving real-life maths puzzles). Turn on **🔔 Sounds** in the game for the sounds.
 - **Practice:** answer questions one at a time, with feedback and explanations.
 - **Exams:** full papers with a score at the end, plus a review of every answer.
 - **Read aloud:** questions and options can be read out in English, Hindi or both.
